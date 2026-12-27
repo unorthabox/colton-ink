@@ -3,18 +3,22 @@ import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import portrait from "../assets/about/colton-portrait.jpg";
-import { jobs, made, site, strengths } from "../lib/site";
+import { jobs, made, ports, site, strengths } from "../lib/site";
 
 const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <Base>
-  <canvas
-    class="lake"
-    data-scene="lake"
-    role="img"
-    aria-label="Text art of a sunset lake: someone in a wide hat fishes from a small boat, with a very large bass on the line"
-  ></canvas>
+  <div class="hero" slot="hero">
+    <canvas
+      data-scene="patch"
+      role="img"
+      aria-label="Text art of two patch panels. Colored cables run from networking skills on the upper one to projects on the lower one."
+    ></canvas>
+    <ul class="ports" aria-label="Projects">
+      {ports.map(({ name, href }) => <li><a data-port href={href}>{name}</a></li>)}
+    </ul>
+  </div>
 
   <p class="intro">
     I'm a network engineer in New York with over a decade on carrier and
@@ -69,7 +73,6 @@ const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.
         sizes="(min-width: 52rem) 22rem, 90vw"
       />
       <div>
-        <p>The lake at the top is this photo, more or less: the hat, the boat, the evening light and the bass.</p>
         <p>I'm a network engineer by trade and a builder by default. Years of watching real networks fail is why I run my AI systems on hardware I racked myself.</p>
       </div>
     </div>

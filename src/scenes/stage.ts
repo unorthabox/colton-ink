@@ -2,20 +2,21 @@
  * A grid of characters drawn on a canvas.
  *
  * Every character and colour pair is drawn once and then copied, which keeps a
- * full screen of about 12,000 cells cheap. Scenes stop while they are off
- * screen, when the visitor pauses them, and after one frame for visitors who
- * ask for reduced motion.
+ * full screen of about 12,000 cells cheap. The canvas is see-through where
+ * nothing is drawn. Scenes stop while they are off screen, when the visitor
+ * pauses them, and after one frame for visitors who ask for reduced motion.
  */
 
 export interface Grid {
   readonly cols: number;
   readonly rows: number;
-  /** Width of a cell divided by its height, for drawing round things. */
-  readonly aspect: number;
+  /** Size of one cell in CSS pixels. */
+  readonly cell: { width: number; height: number };
+  /** Rows are whole; x may fall between cells so that cables move smoothly. */
   put(x: number, y: number, char: string, color: string): void;
   text(x: number, y: number, chars: string, color: string): void;
-  /** Clears cells back to the background. */
-  wipe(x: number, y: number, width?: number, height?: number): void;
+  /** Paints a solid block of cells. */
+  fill(x: number, y: number, width: number, height: number, color: string): void;
 }
 
 /** Where the pointer is, in cells, or null when it is elsewhere. */
@@ -27,16 +28,16 @@ export interface Pointer {
 
 type Scene = (grid: Grid, time: number, pointer: Pointer) => void;
 
-const FPS = 14;
+const FPS = 20;
 /** Widest grid to draw; larger screens get larger characters. */
-const MAX_COLS = 195;
+const MAX_COLS = 190;
 const PAUSE_EVENT = "scene:pause";
 
 export function setPaused(paused: boolean) {
   document.dispatchEvent(new CustomEvent(PAUSE_EVENT, { detail: paused }));
 }
 
-export async function play(canvas: HTMLCanvasElement, background: string, scene: Scene) {
+export async function play(canvas: HTMLCanvasElement, scene: Scene) {
   const context = canvas.getContext("2d");
   if (!context) return;
   const family = '"JetBrains Mono", monospace';
@@ -84,22 +85,21 @@ export async function play(canvas: HTMLCanvasElement, background: string, scene:
   const grid: Grid = {
     get cols() { return cols; },
     get rows() { return rows; },
-    aspect: 1 / 1.78,
+    get cell() { return { width: cellW, height: cellH }; },
     put(x, y, char, color) {
-      x = Math.floor(x);
       y = Math.floor(y);
-      if (char === " " || x < 0 || y < 0 || x >= cols || y >= rows) return;
+      if (char === " " || x <= -1 || y < 0 || x >= cols || y >= rows) return;
       context.drawImage(glyph(char, color), Math.round(x * cellW * ratio), Math.round(y * cellH * ratio));
     },
     text(x, y, chars, color) {
-      for (let i = 0; i < chars.length; i++) grid.put(x + i, y, chars[i], color);
+      for (let i = 0; i < chars.length; i++) grid.put(Math.floor(x) + i, y, chars[i], color);
     },
-    wipe(x, y, width = 1, height = 1) {
-      context.fillStyle = background;
-      // Rounded to whole pixels so that neighbouring wipes leave no seams.
-      const left = Math.round(Math.floor(x) * cellW * ratio);
+    fill(x, y, width, height, color) {
+      context.fillStyle = color;
+      // Rounded to whole pixels so that neighbouring blocks leave no seams.
+      const left = Math.round(x * cellW * ratio);
       const top = Math.round(Math.floor(y) * cellH * ratio);
-      const right = Math.round((Math.floor(x) + width) * cellW * ratio);
+      const right = Math.round((x + width) * cellW * ratio);
       const bottom = Math.round((Math.floor(y) + height) * cellH * ratio);
       context.fillRect(left, top, right - left, bottom - top);
     },
@@ -113,8 +113,7 @@ export async function play(canvas: HTMLCanvasElement, background: string, scene:
   let request = 0;
 
   function draw() {
-    context!.fillStyle = background;
-    context!.fillRect(0, 0, canvas.width, canvas.height);
+    context!.clearRect(0, 0, canvas.width, canvas.height);
     scene(grid, time, pointer);
   }
 
@@ -135,13 +134,15 @@ export async function play(canvas: HTMLCanvasElement, background: string, scene:
 
   // Before any listener: turning a pointer into cells divides by the cell size.
   measure();
+  // The parent, because links sit on top of the canvas.
+  const area = canvas.parentElement ?? canvas;
   const toCell = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect();
     return { x: (event.clientX - box.left) / cellW, y: (event.clientY - box.top) / cellH };
   };
-  canvas.addEventListener("pointermove", (event) => { pointer.at = toCell(event); });
-  canvas.addEventListener("pointerleave", () => { pointer.at = null; });
-  canvas.addEventListener("pointerdown", (event) => {
+  area.addEventListener("pointermove", (event) => { pointer.at = toCell(event); });
+  area.addEventListener("pointerleave", () => { pointer.at = null; });
+  area.addEventListener("pointerdown", (event) => {
     pointer.presses = [...pointer.presses.slice(-3), { ...toCell(event), time }];
   });
 
@@ -157,8 +158,3 @@ export function noise(x: number, y = 0) {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
-
-export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-
-/** Picks from a list or string by a number from 0 to 1. */
-export const pick = <T>(from: ArrayLike<T>, at: number) => from[clamp(Math.floor(at * from.length), 0, from.length - 1)];

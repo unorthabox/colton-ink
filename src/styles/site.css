@@ -1,16 +1,34 @@
-/* colton.ink: the page starts at the surface of a lake and gets deeper. */
+/* colton.ink: a pale equipment room, two black panels, and a lot of cable. */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --night: #07131f;
-  --bed: #030a11;
-  --text: #b9d0d5;
-  --bright: #fff0d0;
-  --ember: #ff9d5c;
-  --dim: #7d9ba4;
+  --room: #e4e6e1;
+  --speck: #c6cbc3;
+  --ink: #111413;
+  --soft: #4a524e;
+  --steel: #1b1e1d;
+  --red: #d3261b;
+  --blue: #1553d6;
+  --yellow: #f0b400;
 
-  --gutter: clamp(1.25rem, 3vw, 2.5rem);
+  /* The three cables running down the page. Their width matches the character
+     grid in src/scenes/stage.ts: two cells on a desktop, about one on a phone. */
+  --run: 6px;
+  --run-gap: 4px;
+  --run-left: 8px;
+  --gutter: 1.25rem;
+  --indent: calc(var(--run-left) + 3 * var(--run) + 2 * var(--run-gap) + 1.1rem);
+}
+
+@media (min-width: 700px) {
+  :root {
+    --run: 14px;
+    --run-gap: 10px;
+    --run-left: 28px;
+    --gutter: 1.75rem;
+    --indent: calc(var(--run-left) + 3 * var(--run) + 2 * var(--run-gap) + 3rem);
+  }
 }
 
 * {
@@ -24,8 +42,8 @@ html {
 
 body {
   margin: 0;
-  background: linear-gradient(var(--night) 60%, var(--bed)) var(--bed);
-  color: var(--text);
+  background: var(--room) radial-gradient(circle, var(--speck) 1px, transparent 1.4px) 0 0 / 28px 28px;
+  color: var(--ink);
   font: 1rem/1.65 "JetBrains Mono", ui-monospace, monospace;
   overflow-x: clip;
 }
@@ -45,16 +63,6 @@ ul {
   list-style: none;
 }
 
-h1,
-h3,
-th {
-  color: var(--bright);
-}
-
-h2 {
-  color: var(--ember);
-}
-
 p {
   max-width: 66ch;
   text-wrap: pretty;
@@ -71,49 +79,50 @@ canvas {
 }
 
 a {
-  color: var(--bright);
+  color: inherit;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.28em;
 }
 
-a:hover,
-button:hover {
-  background: var(--bright);
-  color: var(--night);
+a:hover {
+  background: var(--red);
+  color: #fff;
   text-decoration: none;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--ember);
-  color: var(--night);
+  background: var(--yellow);
+  color: var(--ink);
 }
 
 button {
   padding: 0.6rem 1rem;
-  border: 1px solid var(--dim);
-  background: none;
-  color: var(--bright);
+  border: 0;
+  background: var(--steel);
+  color: #fff;
   font: inherit;
   cursor: pointer;
 }
 
+button:hover,
 button[aria-pressed="true"] {
-  background: var(--bright);
-  color: var(--night);
+  background: var(--red);
 }
 
 .skip {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: -5rem;
   left: var(--gutter);
   padding: 0.75rem 1rem;
-  background: var(--bright);
-  color: var(--night);
+  background: var(--steel);
+  color: #fff;
 }
 
 .skip:focus {
@@ -123,18 +132,25 @@ button[aria-pressed="true"] {
 /* ---- Header ---- */
 
 .top {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding: 1.25rem var(--gutter);
+  gap: 0.1rem 2rem;
+  padding: 1.1rem var(--gutter);
+}
+
+.top--over {
+  position: absolute;
+  inset: 0 0 auto;
 }
 
 .top h1 {
-  font-size: clamp(1.7rem, 4vw, 2.75rem);
+  font-size: clamp(1.7rem, 3.4vw, 3rem);
   line-height: 1.15;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.05em;
 }
 
 .top__name {
@@ -148,73 +164,134 @@ button[aria-pressed="true"] {
 }
 
 .top nav a {
-  padding-block: 0.5rem;
+  padding-block: 0.45rem;
 }
 
-/* On the home page the header floats in the sky. Text sits on patches of night
-   so the characters behind it never run through the letters. */
-.top--over {
+/* ---- Panels: a drawing with real links laid over its ports ---- */
+
+.hero,
+.jacks {
+  position: relative;
+}
+
+.hero canvas {
+  width: 100%;
+  height: clamp(34rem, 90svh, 62rem);
+  touch-action: pan-y;
+}
+
+.jacks canvas {
+  width: 100%;
+  height: 21rem;
+}
+
+.ports {
   position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
+  top: var(--ports-top, auto);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  height: var(--ports-height, 8rem);
+}
+
+.ports li {
+  flex: 1;
+}
+
+.ports a {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: none;
+  color: transparent;
+  text-decoration: none;
+}
+
+.ports a:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: -4px;
+}
+
+/* ---- Cables down the page ---- */
+
+.room {
+  position: relative;
+}
+
+.runs {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 21rem;
+  left: var(--run-left);
+  display: flex;
+  gap: var(--run-gap);
   pointer-events: none;
 }
 
-.top--over > * {
-  padding-inline: 0.6rem;
-  margin-inline: -0.6rem;
-  background: var(--night);
-  pointer-events: auto;
+.runs i {
+  width: var(--run);
+  background: var(--red);
+  box-shadow: inset -2px 0 rgb(0 0 0 / 0.3), inset 2px 0 rgb(255 255 255 / 0.4);
 }
 
-/* ---- Scenes ---- */
-
-.lake {
-  width: 100%;
-  height: 88vh;
-  height: 88svh;
-  background: var(--night);
+.runs i:nth-child(2) {
+  background: var(--blue);
 }
 
-.lakebed {
-  width: 100%;
-  height: clamp(17rem, 44vh, 26rem);
-  background: var(--bed);
+.runs i:nth-child(3) {
+  background: var(--yellow);
 }
 
 /* ---- Home page ---- */
 
 .intro {
-  max-width: 44ch;
-  padding: clamp(2rem, 5vw, 4rem) var(--gutter);
-  color: var(--bright);
-  font-size: clamp(1.15rem, 2vw, 1.6rem);
-  line-height: 1.5;
   box-sizing: content-box;
+  max-width: 40ch;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) clamp(2rem, 5vw, 4rem) var(--indent);
+  font-size: clamp(1.15rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
 }
 
 .row {
   display: grid;
-  gap: 1.25rem 2rem;
-  padding: clamp(1.75rem, 4vw, 3.25rem) var(--gutter);
+  gap: 1.5rem 2rem;
+  padding: clamp(1.75rem, 4vw, 3.25rem) var(--gutter) clamp(1.75rem, 4vw, 3.25rem) var(--indent);
   scroll-margin-top: 1rem;
 }
 
-@media (min-width: 62rem) {
+/* Printed labels, like the ones on a panel. */
+.row > h2 {
+  justify-self: start;
+  align-self: start;
+  padding: 0.3rem 0.8rem;
+  background: var(--steel);
+  color: #fff;
+}
+
+@media (min-width: 66rem) {
   .row {
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
   }
 
   .list li {
     display: grid;
-    grid-template-columns: 19rem minmax(0, 1fr);
+    grid-template-columns: 17rem minmax(0, 1fr);
     gap: 2rem;
   }
 }
 
 .list {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.2rem;
+}
+
+.list p,
+td {
+  color: var(--soft);
 }
 
 table {
@@ -225,7 +302,7 @@ table {
 
 caption {
   padding-bottom: 0.6rem;
-  color: var(--dim);
+  color: var(--soft);
   text-align: left;
 }
 
@@ -236,11 +313,10 @@ th {
 }
 
 td:first-child {
-  color: var(--dim);
   white-space: nowrap;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 44rem) {
   tr {
     display: grid;
     padding-block: 0.5rem;
@@ -265,7 +341,7 @@ td:first-child {
 
 @media (min-width: 52rem) {
   .about {
-    grid-template-columns: 22rem minmax(0, 1fr);
+    grid-template-columns: 17rem minmax(0, 1fr);
   }
 }
 
@@ -273,14 +349,14 @@ td:first-child {
 
 .project {
   display: grid;
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-  padding: clamp(1.5rem, 5vw, 4rem) var(--gutter) 3rem;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(1.5rem, 5vw, 4rem) var(--gutter) 3rem var(--indent);
 }
 
 .project h1,
 .missing h1 {
   margin-bottom: 1rem;
-  font-size: clamp(2rem, 6vw, 4rem);
+  font-size: clamp(1.9rem, 6vw, 4rem);
   line-height: 1.05;
   letter-spacing: -0.05em;
 }
@@ -291,12 +367,14 @@ td:first-child {
 
 .figure {
   max-width: 100%;
+  padding: 1.25em;
   overflow-x: auto;
-  color: var(--ember);
-  font: 700 clamp(0.78rem, 1.25vw, 1.1rem) / 1.3 "JetBrains Mono", ui-monospace, monospace;
+  background: var(--steel);
+  color: #fff;
+  font: 700 clamp(0.68rem, 1.2vw, 1rem) / 1.3 "JetBrains Mono", ui-monospace, monospace;
 }
 
-@media (min-width: 62rem) {
+@media (min-width: 66rem) {
   .project {
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: start;
@@ -308,10 +386,10 @@ td:first-child {
   }
 
   .project .figure {
-    grid-column: 2;
-    grid-row: 1 / span 2;
     position: sticky;
     top: 2rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 
@@ -326,7 +404,8 @@ td:first-child {
 .missing {
   display: grid;
   gap: 2rem;
-  padding: clamp(2rem, 8vw, 6rem) var(--gutter);
+  justify-items: start;
+  padding: clamp(2rem, 8vw, 6rem) var(--gutter) 3rem var(--indent);
 }
 
 @media (prefers-reduced-motion: reduce) {

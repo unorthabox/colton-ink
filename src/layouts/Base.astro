@@ -26,13 +26,13 @@ const home = Astro.url.pathname === "/";
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico" />
-    <meta name="theme-color" content="#07131f" />
+    <meta name="theme-color" content="#e4e6e1" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:alt" content="Text art of a sunset lake with a large bass under a fishing boat" />
+    <meta property="og:image:alt" content="Text art of two patch panels joined by colored cables, under the name Colton Spahmer" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
@@ -44,29 +44,39 @@ const home = Astro.url.pathname === "/";
       </nav>
     </header>
 
-    <main id="main"><slot /></main>
+    <slot name="hero" />
 
-    <footer id="contact">
+    <div class="room">
+      <div class="runs" aria-hidden="true"><i></i><i></i><i></i></div>
+      <main id="main"><slot /></main>
+
+      <footer id="contact">
       <div class="row">
         <h2>Contact</h2>
         <div>
-          <p><a href={site.linkedin} rel="me noopener">Message me on LinkedIn</a>. It is the best way to reach me.</p>
-          <p><a href={site.github} rel="me noopener">GitHub</a> and <a href={site.resume}>resume (PDF)</a></p>
-          <p><button type="button" id="pause" aria-pressed="false" hidden>Pause the water</button></p>
+          <p>LinkedIn is the best way to reach me. Pick a port.</p>
+          <p><button type="button" id="pause" aria-pressed="false" hidden>Pause the cables</button></p>
         </div>
       </div>
-      <canvas class="lakebed" data-scene="lakebed" role="img" aria-label="Text art of the lake bottom: weeds, and a server rack with its lights still blinking"></canvas>
-    </footer>
+      <div class="jacks">
+        <canvas data-scene="jacks" aria-hidden="true"></canvas>
+        <ul class="ports">
+          <li><a data-port href={site.linkedin} rel="me noopener">LinkedIn</a></li>
+          <li><a data-port href={site.github} rel="me noopener">GitHub</a></li>
+          <li><a data-port href={site.resume}>Resume (PDF)</a></li>
+        </ul>
+      </div>
+      </footer>
+    </div>
 
     <script>
-      import { lake } from "../scenes/lake";
-      import { lakebed } from "../scenes/lakebed";
+      import { jacks } from "../scenes/jacks";
+      import { patch } from "../scenes/patch";
       import { setPaused } from "../scenes/stage";
 
-      const scenes = { lake, lakebed };
+      const scenes = { patch, jacks };
       for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-scene]")) {
-        const background = getComputedStyle(canvas).backgroundColor;
-        scenes[canvas.dataset.scene as keyof typeof scenes](canvas, background);
+        scenes[canvas.dataset.scene as keyof typeof scenes](canvas);
       }
 
       const button = document.querySelector<HTMLButtonElement>("#pause")!;

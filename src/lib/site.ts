@@ -20,6 +20,21 @@ export const nav = [
   { label: "Resume", href: site.resume },
 ];
 
+/** Ports on the upper panel of the home page. Eight fit; keep them short. */
+export const skills = ["BGP", "OSPF", "VLANS", "CIENA", "CISCO", "RAD", "WAN", "LAN"];
+
+/** Ports on the lower panel. Each is a link. Eight fit, seven letters at most. */
+export const ports = [
+  { label: "HOMELAB", name: "The homelab", href: "/work/homelab/" },
+  { label: "AGENTS", name: "Mission Control and its agents", href: "/work/mission-control/" },
+  { label: "PAINT", name: "Paint", href: "/#made" },
+  { label: "SCULPT", name: "Sculpture", href: "/#made" },
+  { label: "MOSAICS", name: "Mosaics", href: "/#made" },
+  { label: "MUSIC", name: "Music", href: "/#made" },
+  { label: "PRINTS", name: "3D prints", href: "/#made" },
+  { label: "ROBOTS", name: "Robots", href: "/#made" },
+];
+
 export const strengths = [
   {
     title: "Making vendors work together",

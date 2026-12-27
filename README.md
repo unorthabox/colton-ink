@@ -1,7 +1,7 @@
 # colton.ink
 
 Colton Spahmer's portfolio: a networking career first, side projects second,
-wrapped in a lake made of text.
+joined by patch cables made of text.
 
 Astro, static output, deployed by Cloudflare Pages on every push to `main`.
 Node 22 (see `.nvmrc`).
@@ -20,16 +20,18 @@ npm run preview
 | Add a side project                | a new Markdown file in `src/content/work` |
 | Jobs, strengths, things made      | `src/lib/site.ts`                         |
 | Colors, type and layout           | `src/styles/site.css`                     |
-| The sunset lake                   | `src/scenes/lake.ts`                      |
-| The bass itself                   | `src/scenes/fish.txt`                     |
-| The lake bottom in the footer     | `src/scenes/lakebed.ts`                   |
+| Port labels and where they lead   | `skills` and `ports` in `src/lib/site.ts` |
+| Which cable goes where            | `RUNS` in `src/scenes/patch.ts`           |
+| Ports, plugs and cable drawing    | `src/scenes/cabling.ts`                   |
+| The wall jacks in the footer      | `src/scenes/jacks.ts`                     |
 | Diagrams on project pages         | `src/components/Figure.astro`             |
 
-In `fish.txt` each digit is how light that part of the fish is, from 0 (dark
-markings) to 9 (pale belly). It is plain text, so redraw it in any editor.
+The lower ports are real links laid over the drawing. Hovering one lights it up
+and sends more traffic down its cable. Moving the pointer through the cables
+pushes them, and a tap plucks them.
 
 Scenes run on `src/scenes/stage.ts`, a character grid on a canvas. They stop off
-screen, when a visitor presses "Pause the water", and for anyone whose system
+screen, when a visitor presses "Pause the cables", and for anyone whose system
 asks for reduced motion.
 
 ## Rules worth keeping
