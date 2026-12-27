@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import portrait from "../assets/about/colton-portrait.jpg";
-import { jobs, made, ports, site, strengths } from "../lib/site";
+import { branches, jobs, made, site, strengths } from "../lib/site";
 
 const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -11,12 +11,12 @@ const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.
 <Base>
   <div class="hero" slot="hero">
     <canvas
-      data-scene="patch"
+      data-scene="tree"
       role="img"
-      aria-label="Text art of two patch panels. Colored cables run from networking skills on the upper one to projects on the lower one."
+      aria-label="Text art of a red bonsai in a pot marked root bridge. Petals fall, and packets of light climb the trunk to a branch for each part of the site."
     ></canvas>
-    <ul class="ports" aria-label="Projects">
-      {ports.map(({ name, href }) => <li><a data-port href={href}>{name}</a></li>)}
+    <ul class="branches" aria-label="Branches">
+      {branches.map(({ label, href }) => <li><a data-branch href={href}>{label}</a></li>)}
     </ul>
   </div>
 
@@ -27,7 +27,7 @@ const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.
   </p>
 
   <section class="row" id="networking">
-    <h2>Networking</h2>
+    <h2 data-root>Networking</h2>
     <div>
       <ul class="list">
         {strengths.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
@@ -48,7 +48,7 @@ const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.
   </section>
 
   <section class="row" id="projects">
-    <h2>Side projects</h2>
+    <h2 data-root>Side projects</h2>
     <ul class="list">
       {work.map(({ id, data }) => (
         <li><h3><a href={`/work/${id}/`}>{data.title}</a></h3><p>{data.summary}</p></li>
@@ -57,14 +57,14 @@ const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.
   </section>
 
   <section class="row" id="made">
-    <h2>Made by hand</h2>
+    <h2 data-root>Made by hand</h2>
     <ul class="list">
       {made.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
     </ul>
   </section>
 
   <section class="row" id="about">
-    <h2>About</h2>
+    <h2 data-root>About</h2>
     <div class="about">
       <Image
         src={portrait}

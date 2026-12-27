@@ -20,19 +20,16 @@ export const nav = [
   { label: "Resume", href: site.resume },
 ];
 
-/** Ports on the upper panel of the home page. Eight fit; keep them short. */
-export const skills = ["BGP", "OSPF", "VLANS", "CIENA", "CISCO", "RAD", "WAN", "LAN"];
-
-/** Ports on the lower panel. Each is a link. Eight fit, seven letters at most. */
-export const ports = [
-  { label: "HOMELAB", name: "The homelab", href: "/work/homelab/" },
-  { label: "AGENTS", name: "Mission Control and its agents", href: "/work/mission-control/" },
-  { label: "PAINT", name: "Paint", href: "/#made" },
-  { label: "SCULPT", name: "Sculpture", href: "/#made" },
-  { label: "MOSAICS", name: "Mosaics", href: "/#made" },
-  { label: "MUSIC", name: "Music", href: "/#made" },
-  { label: "PRINTS", name: "3D prints", href: "/#made" },
-  { label: "ROBOTS", name: "Robots", href: "/#made" },
+/** Branches of the tree on the home page, each a link. The first five have large
+    clumps of leaves; the last two are small, so keep those names short. */
+export const branches = [
+  { label: "networking", href: "#networking" },
+  { label: "side projects", href: "#projects" },
+  { label: "homelab", href: "/work/homelab/" },
+  { label: "mission control", href: "/work/mission-control/" },
+  { label: "made by hand", href: "#made" },
+  { label: "about", href: "#about" },
+  { label: "contact", href: "#contact" },
 ];
 
 export const strengths = [

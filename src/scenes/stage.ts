@@ -12,11 +12,11 @@ export interface Grid {
   readonly rows: number;
   /** Size of one cell in CSS pixels. */
   readonly cell: { width: number; height: number };
-  /** Rows are whole; x may fall between cells so that cables move smoothly. */
+  /** Positions are rounded down to whole cells. */
   put(x: number, y: number, char: string, color: string): void;
   text(x: number, y: number, chars: string, color: string): void;
-  /** Paints a solid block of cells. */
-  fill(x: number, y: number, width: number, height: number, color: string): void;
+  /** Clears cells in one row, so that what comes next is not drawn over them. */
+  wipe(x: number, y: number, width?: number): void;
 }
 
 /** Where the pointer is, in cells, or null when it is elsewhere. */
@@ -28,7 +28,7 @@ export interface Pointer {
 
 type Scene = (grid: Grid, time: number, pointer: Pointer) => void;
 
-const FPS = 20;
+const FPS = 14;
 /** Widest grid to draw; larger screens get larger characters. */
 const MAX_COLS = 190;
 const PAUSE_EVENT = "scene:pause";
@@ -53,7 +53,9 @@ export async function play(canvas: HTMLCanvasElement, scene: Scene) {
 
   function measure() {
     const { width, height } = canvas.getBoundingClientRect();
-    const size = Math.max(width < 700 ? 5.4 : 7.2, width / MAX_COLS);
+    // Sized by the window, so that every canvas on a page has matching cells.
+    const view = document.documentElement.clientWidth;
+    const size = Math.max(view < 700 ? 5.4 : 7.2, view / MAX_COLS);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     if (size !== cellW) glyphs.clear();
@@ -87,21 +89,22 @@ export async function play(canvas: HTMLCanvasElement, scene: Scene) {
     get rows() { return rows; },
     get cell() { return { width: cellW, height: cellH }; },
     put(x, y, char, color) {
+      x = Math.floor(x);
       y = Math.floor(y);
-      if (char === " " || x <= -1 || y < 0 || x >= cols || y >= rows) return;
+      if (char === " " || x < 0 || y < 0 || x >= cols || y >= rows) return;
       context.drawImage(glyph(char, color), Math.round(x * cellW * ratio), Math.round(y * cellH * ratio));
     },
     text(x, y, chars, color) {
-      for (let i = 0; i < chars.length; i++) grid.put(Math.floor(x) + i, y, chars[i], color);
+      for (let i = 0; i < chars.length; i++) grid.put(x + i, y, chars[i], color);
     },
-    fill(x, y, width, height, color) {
-      context.fillStyle = color;
-      // Rounded to whole pixels so that neighbouring blocks leave no seams.
+    wipe(x, y, width = 1) {
+      x = Math.floor(x);
+      // Rounded to whole pixels so that neighbouring cells leave no seams.
       const left = Math.round(x * cellW * ratio);
       const top = Math.round(Math.floor(y) * cellH * ratio);
       const right = Math.round((x + width) * cellW * ratio);
-      const bottom = Math.round((Math.floor(y) + height) * cellH * ratio);
-      context.fillRect(left, top, right - left, bottom - top);
+      const bottom = Math.round((Math.floor(y) + 1) * cellH * ratio);
+      context.clearRect(left, top, right - left, bottom - top);
     },
   };
 

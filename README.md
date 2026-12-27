@@ -1,7 +1,7 @@
 # colton.ink
 
 Colton Spahmer's portfolio: a networking career first, side projects second,
-joined by patch cables made of text.
+wrapped around a bonsai made of text.
 
 Astro, static output, deployed by Cloudflare Pages on every push to `main`.
 Node 22 (see `.nvmrc`).
@@ -20,18 +20,22 @@ npm run preview
 | Add a side project                | a new Markdown file in `src/content/work` |
 | Jobs, strengths, things made      | `src/lib/site.ts`                         |
 | Colors, type and layout           | `src/styles/site.css`                     |
-| Port labels and where they lead   | `skills` and `ports` in `src/lib/site.ts` |
-| Which cable goes where            | `RUNS` in `src/scenes/patch.ts`           |
-| Ports, plugs and cable drawing    | `src/scenes/cabling.ts`                   |
-| The wall jacks in the footer      | `src/scenes/jacks.ts`                     |
+| The tree's branches and links     | `branches` in `src/lib/site.ts`           |
+| The tree's shape                  | `src/scenes/tree.ts`                      |
+| The root beside the text          | `src/scenes/roots.ts`                     |
+| Fallen petals in the footer       | `src/scenes/ground.ts`                    |
+| Bark, petal and packet drawing    | `src/scenes/wood.ts`                      |
 | Diagrams on project pages         | `src/components/Figure.astro`             |
 
-The lower ports are real links laid over the drawing. Hovering one lights it up
-and sends more traffic down its cable. Moving the pointer through the cables
-pushes them, and a tap plucks them.
+The tree is a joke about spanning tree, the protocol that gives a network one
+loop-free path to everything. Every clump of leaves is a real link, and white
+packets climb from the root bridge to each one. Any heading marked `data-root`
+gets a branch of the root beside it.
+
+A complete patch panel version of the site is in the history at commit 3e7f8fd.
 
 Scenes run on `src/scenes/stage.ts`, a character grid on a canvas. They stop off
-screen, when a visitor presses "Pause the cables", and for anyone whose system
+screen, when a visitor presses "Pause the petals", and for anyone whose system
 asks for reduced motion.
 
 ## Rules worth keeping

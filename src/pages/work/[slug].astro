@@ -18,7 +18,7 @@ const { Content } = await render(entry);
 <Base title={entry.data.title} description={entry.data.summary}>
   <article class="project">
     <header>
-      <h1>{entry.data.title}</h1>
+      <h1 data-root>{entry.data.title}</h1>
       <p>{entry.data.summary}</p>
     </header>
     {entry.data.figure && <Figure name={entry.data.figure} />}
