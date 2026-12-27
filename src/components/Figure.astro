@@ -1,0 +1,59 @@
+---
+/** A project's diagram as text art, 38 characters wide so it fits a phone. */
+interface Props {
+  name: "mission-control" | "homelab";
+}
+
+const figures = {
+  "mission-control": {
+    label:
+      "Diagram: I hold a button and talk, the transcript becomes a brief, an agent edits and runs the tests, and a reviewed change comes back with a notification to my phone.",
+    art: String.raw`
+    .--------.
+    | (o  o) |   "hold a button,
+    '---vv---'    say what I want"
+         |
+         v
+  +-------------+
+  |    brief    |   the transcript
+  +-------------+
+         |
+         v
+  +-------------+     +-----------+
+  |    agent    |<--->|   tests   |
+  |    edits    |     +-----------+
+  +-------------+
+         |
+         v
+  +-------------+       .----.
+  |  reviewed   |------>|    |  ping
+  |   change    |       | :) |
+  +-------------+       '----'`,
+  },
+  homelab: {
+    label:
+      "Diagram: one Proxmox host. One side holds a container for each service: databases, sync, notifications, printer monitor and dashboard. Behind a firewall, agent sandboxes are cloned from a template, run, and roll back.",
+    art: String.raw`
+  .--------------------------------.
+  |  proxmox host            o o o |
+  |                                |
+  |  [ databases ]  [ sync ]       |
+  |  [ notifications ]             |
+  |  [ printer monitor ]           |
+  |  [ dashboard ]                 |
+  |                                |
+  |  ######### firewall #########  |
+  |  #                          #  |
+  |  #   clone --> run          #  |
+  |  #     ^        |           #  |
+  |  #     |        v           #  |
+  |  #     '--- roll back       #  |
+  |  #                          #  |
+  |  ############################  |
+  '--------------------------------'`,
+  },
+};
+const { label, art } = figures[Astro.props.name];
+---
+
+<pre class="figure" role="img" aria-label={label}>{art.replace(/^\n/, "")}</pre>

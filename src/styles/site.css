@@ -1,0 +1,336 @@
+/* colton.ink: the page starts at the surface of a lake and gets deeper. */
+
+:root {
+  color-scheme: dark;
+
+  --night: #07131f;
+  --bed: #030a11;
+  --text: #b9d0d5;
+  --bright: #fff0d0;
+  --ember: #ff9d5c;
+  --dim: #7d9ba4;
+
+  --gutter: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(var(--night) 60%, var(--bed)) var(--bed);
+  color: var(--text);
+  font: 1rem/1.65 "JetBrains Mono", ui-monospace, monospace;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+pre {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h3,
+th {
+  color: var(--bright);
+}
+
+h2 {
+  color: var(--ember);
+}
+
+p {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+
+p + p {
+  margin-top: 1rem;
+}
+
+img,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--bright);
+  text-underline-offset: 0.28em;
+}
+
+a:hover,
+button:hover {
+  background: var(--bright);
+  color: var(--night);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ember);
+  color: var(--night);
+}
+
+button {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--dim);
+  background: none;
+  color: var(--bright);
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  background: var(--bright);
+  color: var(--night);
+}
+
+.skip {
+  position: absolute;
+  z-index: 2;
+  top: -5rem;
+  left: var(--gutter);
+  padding: 0.75rem 1rem;
+  background: var(--bright);
+  color: var(--night);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* ---- Header ---- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 1.25rem var(--gutter);
+}
+
+.top h1 {
+  font-size: clamp(1.7rem, 4vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.top__name {
+  font-weight: 700;
+}
+
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.top nav a {
+  padding-block: 0.5rem;
+}
+
+/* On the home page the header floats in the sky. Text sits on patches of night
+   so the characters behind it never run through the letters. */
+.top--over {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.top--over > * {
+  padding-inline: 0.6rem;
+  margin-inline: -0.6rem;
+  background: var(--night);
+  pointer-events: auto;
+}
+
+/* ---- Scenes ---- */
+
+.lake {
+  width: 100%;
+  height: 88vh;
+  height: 88svh;
+  background: var(--night);
+}
+
+.lakebed {
+  width: 100%;
+  height: clamp(17rem, 44vh, 26rem);
+  background: var(--bed);
+}
+
+/* ---- Home page ---- */
+
+.intro {
+  max-width: 44ch;
+  padding: clamp(2rem, 5vw, 4rem) var(--gutter);
+  color: var(--bright);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  line-height: 1.5;
+  box-sizing: content-box;
+}
+
+.row {
+  display: grid;
+  gap: 1.25rem 2rem;
+  padding: clamp(1.75rem, 4vw, 3.25rem) var(--gutter);
+  scroll-margin-top: 1rem;
+}
+
+@media (min-width: 62rem) {
+  .row {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .list li {
+    display: grid;
+    grid-template-columns: 19rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 1.1rem;
+}
+
+table {
+  margin-block: 2.25rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+caption {
+  padding-bottom: 0.6rem;
+  color: var(--dim);
+  text-align: left;
+}
+
+td,
+th {
+  padding: 0.3rem 2rem 0.3rem 0;
+  vertical-align: top;
+}
+
+td:first-child {
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  tr {
+    display: grid;
+    padding-block: 0.5rem;
+  }
+
+  td,
+  th {
+    padding: 0;
+  }
+}
+
+.about {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  align-items: end;
+}
+
+.about img {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 52rem) {
+  .about {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+}
+
+/* ---- Project pages ---- */
+
+.project {
+  display: grid;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  padding: clamp(1.5rem, 5vw, 4rem) var(--gutter) 3rem;
+}
+
+.project h1,
+.missing h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.project header p {
+  font-size: 1.15rem;
+}
+
+.figure {
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--ember);
+  font: 700 clamp(0.78rem, 1.25vw, 1.1rem) / 1.3 "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (min-width: 62rem) {
+  .project {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: start;
+  }
+
+  .project header,
+  .prose {
+    grid-column: 1;
+  }
+
+  .project .figure {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+.prose > * + * {
+  margin-top: 1.1rem;
+}
+
+.prose > * + h2 {
+  margin-top: 2.5rem;
+}
+
+.missing {
+  display: grid;
+  gap: 2rem;
+  padding: clamp(2rem, 8vw, 6rem) var(--gutter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

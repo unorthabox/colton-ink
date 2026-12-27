@@ -12,10 +12,10 @@
     "astro": "astro",
     "resume": "node scripts/build-resume.mjs",
     "resume:full": "node scripts/build-resume.mjs --full",
-    "design": "node scripts/build-design.mjs",
     "postbuild": "node scripts/build-headers.mjs"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.1",
     "astro": "^7.2.2"
   }
 }

@@ -1,304 +1,77 @@
 ---
-import Base from "../layouts/Base.astro";
-import Hero from "../components/Hero.astro";
-import Chapter from "../components/Chapter.astro";
-import Section from "../components/Section.astro";
-import Card from "../components/Card.astro";
-import GalleryTile from "../components/GalleryTile.astro";
-import Lightbox from "../components/Lightbox.astro";
-import AudioPlayer from "../components/AudioPlayer.astro";
-import ContactBlock from "../components/ContactBlock.astro";
-import TagPill from "../components/TagPill.astro";
-import Placeholder from "../components/Placeholder.astro";
+import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
-import { about, chapters, site } from "../data/site";
+import Base from "../layouts/Base.astro";
 import portrait from "../assets/about/colton-portrait.jpg";
+import { jobs, made, site, strengths } from "../lib/site";
 
-const [engineering, studio] = chapters;
-const sub = (chapter: (typeof chapters)[number], id: string) =>
-  chapter.subsections.find((s) => s.id === id)!;
-
-/** Drawn from the resume — capabilities, not a job-history dump. */
-const networkWork = [
-  {
-    title: "Multi-vendor integration",
-    teaser:
-      "Integrated RAD hardware into Ciena and Cisco environments across 50–100+ client sites, as the subject-matter expert for the Megaplex-4100 and Megaplex-1 platforms.",
-    tags: ["Cisco IOS", "Ciena", "RAD"],
-  },
-  {
-    title: "Carrier Ethernet & WAN",
-    teaser:
-      "Engineered and deployed Ethernet and WAN circuits against enterprise requirements — ETX-series and Megaplex platforms, legacy MP-2100, and AirMux wireless links.",
-    tags: ["BGP", "OSPF", "VLANs"],
-  },
-  {
-    title: "Outage response",
-    teaser:
-      "Diagnosed service-affecting outages and drove escalations to resolution across a large client portfolio, as the primary technical contact turning failures into fix plans.",
-    tags: ["Escalation", "Troubleshooting", "Client-facing"],
-  },
-];
-
-/**
- * Full what/why/how writeups. `teaser` is the lede; `body` is slotted into the
- * card underneath it. Deliberately free of hostnames, addresses, and port
- * numbers — the point is to show how the systems are built, not to publish a
- * map of them.
- */
-const caseStudies = [
-  {
-    title: "Mission Control",
-    teaser:
-      "The dashboard and agent fleet that runs my homelab — live status, job queues, and agents that pick up work without being asked.",
-    tags: ["Agents", "Dashboard", "Voice"],
-    body: [
-      "Every homelab hits the same wall: the work is constant, small, and spread across machines, so most of it quietly never gets done. Mission Control is my answer — a status dashboard and a fleet of agents that pick work up without being asked.",
-      "The dashboard is the single pane. It polls every host and service on the network and renders one page: what is up, what is degraded, what is queued, and what an agent is doing right now. Watchdogs sit underneath it and restart anything that dies, so the fleet heals itself between the times I look at it.",
-      "The part I like most is how work gets in. Alongside the ordinary paths there is a voice one — hold a button on a headset, say what I want, and the transcript becomes an agent's brief. The agent edits, runs the tests, and comes back with a reviewed change instead of a promise. Push notifications close the loop when I am away from a desk.",
-      "None of it is a demo. It runs on hardware in my house, every day, and it only works because everything it touches had to be made restartable, observable, and safe to fail before it could be trusted to run unattended.",
-    ],
-  },
-  {
-    title: "The homelab",
-    teaser:
-      "A Proxmox host running the services I depend on daily — virtualization, networking, storage, and monitoring, all mine end to end.",
-    tags: ["Proxmox", "Infra", "Self-hosted"],
-    body: [
-      "The lab is the substrate everything else on this page runs on. A Proxmox host carries the infrastructure: virtual machines and containers split by job, each small enough to rebuild from notes rather than nurse back to health. The services I depend on daily — databases, sync, notifications, the printer monitor, the dashboard itself — live in containers of their own, so taking one down for maintenance is not an outage for the rest.",
-      "The constraint I designed around is that agents need room to work without being able to touch anything that matters. Sandboxes are cloned from a template, firewalled at the hypervisor rather than trusted to behave, and rolled back by snapshot when a run ends. An agent that breaks its machine breaks only that machine, and it comes back in seconds.",
-      "Inference stays in the house. The Windows machines serve models over the LAN, so the fleet can think without sending anything out.",
-      "Nothing is clustered, on purpose. Each node stands alone, because clustering a lab this size buys coordination I do not need and quorum failures I would rather not debug at 2am. It is boring exactly where it should be boring.",
-    ],
-  },
-];
-
-const media = [
-  { label: "Painting", accent: "--hue-art" },
-  { label: "Sculpture", accent: "--hue-art" },
-  { label: "Mosaic", accent: "--hue-art" },
-];
+const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <Base>
-  <Hero />
+  <canvas
+    class="lake"
+    data-scene="lake"
+    role="img"
+    aria-label="Text art of a sunset lake: someone in a wide hat fishes from a small boat, with a very large bass on the line"
+  ></canvas>
 
-  <Chapter
-    id={engineering.id}
-    title={engineering.title}
-    lede={engineering.lede}
-    accent={engineering.accent}
-    index="01"
-  >
-    <Section {...sub(engineering, "networks")} lede="Cisco IOS, BGP, OSPF, and carrier Ethernet — the layer everything else on this page runs on top of.">
-      <ul class="card-grid">
-        {networkWork.map((item) => <Card {...item} />)}
+  <p class="intro">
+    I'm a network engineer in New York with over a decade on carrier and
+    enterprise networks. After hours I build AI agents, run a homelab, and make
+    things by hand.
+  </p>
+
+  <section class="row" id="networking">
+    <h2>Networking</h2>
+    <div>
+      <ul class="list">
+        {strengths.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
       </ul>
-      <div class="note">
-        <p>
-          B.S. in Information Security and Forensics, Rochester Institute of
-          Technology — High Honors. Full history in the
-          <a href={site.resume}>resume</a>.
-        </p>
-      </div>
-    </Section>
-
-    <Section {...sub(engineering, "ai")} lede="Systems that do real operational work — not demos. These run on hardware in my house, every day.">
-      <ul class="card-grid card-grid--feature">
-        {
-          caseStudies.map(({ body, ...study }) => (
-            <Card {...study} feature>
-              {body.map((para) => (
-                <p>{para}</p>
-              ))}
-            </Card>
-          ))
-        }
-      </ul>
-    </Section>
-
-    <Section {...sub(engineering, "printing")} lede="The engineering half of 3D printing: a monitoring pipeline that watches the printer so I don't have to.">
-      <div class="grid grid--gallery">
-        <Placeholder label="Bambu MQTT monitor — dashboard view" ratio="4 / 3" />
-        <Placeholder label="Timelapse capture pipeline" ratio="4 / 3" />
-      </div>
-      <div class="note">
-        <p>
-          Print telemetry over MQTT, automatic timelapse capture, and alerts
-          when a job fails at 3am. The objects it produces live in the
-          <a href="#objects">Studio</a>.
-        </p>
-      </div>
-    </Section>
-
-    <Section {...sub(engineering, "robotics")} lede="The newest discipline, documented honestly as I learn it: what I'm building, what broke, and what it taught me.">
-      <div class="note">
-        <p>
-          Build log entries start as soon as the first chassis moves under its
-          own power. Expect parts lists, failures, and short clips — not a
-          finished showreel.
-        </p>
-      </div>
-    </Section>
-  </Chapter>
-
-  <Chapter
-    id={studio.id}
-    title={studio.title}
-    lede={studio.lede}
-    accent={studio.accent}
-    index="02"
-  >
-    <Section {...sub(studio, "art")} lede="Paint, plaster, and grout — plus a Quest headset that's about to become a brush.">
-      <ul class="tag-row tag-row--loose media-row" aria-label="Media">
-        {media.map((m) => <TagPill variant="outline">{m.label}</TagPill>)}
-      </ul>
-      <ul class="gallery">
-        <GalleryTile caption="Painting" />
-        <GalleryTile caption="Sculpture" />
-        <GalleryTile caption="Mosaic" />
-      </ul>
-      <div class="note">
-        <p>
-          Next canvas is room-sized: murals painted in VR on a Quest, then
-          brought back out into the physical world.
-        </p>
-      </div>
-    </Section>
-
-    <Section {...sub(studio, "music")} lede="Tracks I wrote and produced. Waveform players land with the audio.">
-      <div class="grid">
-        <AudioPlayer title="Track 01" meta="awaiting audio" />
-        <AudioPlayer title="Track 02" meta="awaiting audio" />
-        <AudioPlayer title="Track 03" meta="awaiting audio" />
-      </div>
-    </Section>
-
-    <Section {...sub(studio, "objects")} lede="The things the printer makes when it isn't making parts — modelled by me, kept because I liked them.">
-      <ul class="gallery">
-        <GalleryTile caption="GLB model — orbit viewer" ratio="1 / 1" />
-        <GalleryTile caption="GLB model — orbit viewer" ratio="1 / 1" />
-        <GalleryTile caption="GLB model — orbit viewer" ratio="1 / 1" />
-      </ul>
-    </Section>
-  </Chapter>
-
-  <section class="about-section" id={about.id} style={`--section-accent: var(${about.accent});`}>
-    <div class="container container--wide">
-      <p class="eyebrow">{about.eyebrow}</p>
-      <h2 class="about__title">{about.title}</h2>
-
-      <div class="about">
-        <div class="about__portrait">
-          <Image
-            src={portrait}
-            alt="Colton Spahmer on a boat at golden hour, in a wide-brimmed hat and fishing vest, holding a largemouth bass."
-            widths={[320, 640, 900]}
-            sizes="(min-width: 52rem) 22rem, 100vw"
-            loading="lazy"
-          />
-        </div>
-
-        <div class="about__body">
-          <div class="prose">
-            <p>
-              I'm Colton — a network engineer by trade and a builder by default.
-              Over a decade of Cisco IOS, BGP, and carrier Ethernet taught me how
-              real infrastructure fails, which is why the AI systems I build now
-              run on hardware I racked myself.
-            </p>
-            <p>
-              B.S. in Information Security and Forensics from RIT, High Honors.
-              Off the clock it's paint, printers, a DAW, and a fly rod — the
-              fish above being the one time all of that stopped at once.
-            </p>
-          </div>
-
-          <ContactBlock />
-        </div>
-      </div>
+      <table>
+        <caption>Where I've done it</caption>
+        <tbody>
+          {jobs.map(({ years, title, org }) => (
+            <tr><td>{years}</td><th scope="row">{title}</th><td>{org}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        B.S. in Information Security and Forensics from Rochester Institute of
+        Technology, with High Honors. The full history is in my{" "}<a href={site.resume}>resume</a>.
+      </p>
     </div>
   </section>
 
-  <Lightbox />
+  <section class="row" id="projects">
+    <h2>Side projects</h2>
+    <ul class="list">
+      {work.map(({ id, data }) => (
+        <li><h3><a href={`/work/${id}/`}>{data.title}</a></h3><p>{data.summary}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="row" id="made">
+    <h2>Made by hand</h2>
+    <ul class="list">
+      {made.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="row" id="about">
+    <h2>About</h2>
+    <div class="about">
+      <Image
+        src={portrait}
+        alt="Colton on a boat at golden hour, in a wide-brimmed hat and fishing vest, holding a largemouth bass."
+        widths={[320, 480, 800]}
+        sizes="(min-width: 52rem) 22rem, 90vw"
+      />
+      <div>
+        <p>The lake at the top is this photo, more or less: the hat, the boat, the evening light and the bass.</p>
+        <p>I'm a network engineer by trade and a builder by default. Years of watching real networks fail is why I run my AI systems on hardware I racked myself.</p>
+      </div>
+    </div>
+  </section>
 </Base>
-
-<style>
-
-
-
-
-
-
-
-
-
-
-
-  .media-row {
-    margin-bottom: var(--space-md);
-  }
-
-
-
-
-  .grid {
-    display: grid;
-    gap: var(--space-md);
-  }
-
-
-
-
-  /* --- About -------------------------------------------------------------
-     Sits outside the chapters and closes the page. */
-
-  .about-section {
-    padding-block: var(--space-section);
-    scroll-margin-top: var(--nav-height);
-    border-top: var(--border-hairline) solid var(--color-border);
-  }
-
-
-
-  .about__title {
-    font-size: var(--text-3xl);
-    margin-bottom: var(--space-xl);
-  }
-
-  .about {
-    display: grid;
-    gap: var(--space-xl);
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  @media (min-width: 52rem) {
-    .about {
-      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    }
-  }
-
-  .about__portrait :global(img) {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-lg);
-    border: var(--border-hairline) solid var(--color-border);
-    box-shadow: var(--shadow-md);
-  }
-
-  .about__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-  }
-
-
-
-
-
-
-  .prose p + p {
-    margin-top: var(--space-sm);
-  }
-</style>

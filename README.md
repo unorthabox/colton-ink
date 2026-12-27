@@ -1,110 +1,51 @@
 # colton.ink
 
-Multi-disciplinary portfolio for Colton Spahmer — AI engineering, 3D printing,
-music, art, and robotics.
+Colton Spahmer's portfolio: a networking career first, side projects second,
+wrapped in a lake made of text.
 
-## Stack
-
-- **Astro 7**, static output. No SSR, no CMS.
-- **Cloudflare Pages** — deploys automatically on push to `main`.
-- Interactive layers arrive per section, all client-side:
-  `<model-viewer>` (3D), GSAP + ScrollTrigger (scroll animation),
-  wavesurfer.js (audio waveforms).
-- Node **22** (see `.nvmrc`).
-
-## Running it
+Astro, static output, deployed by Cloudflare Pages on every push to `main`.
+Node 22 (see `.nvmrc`).
 
 ```bash
-nvm use            # picks up .nvmrc → Node 22
 npm install
-npm run dev -- --host   # LAN preview: http://192.168.86.55:4321
-npm run build           # → dist/
-npm run preview         # serve the built output
+npm run dev       # http://localhost:4321
+npm run build     # dist/, plus the security headers in dist/_headers
+npm run preview
 ```
+
+## Changing things
+
+| To change                         | Edit                                      |
+| --------------------------------- | ----------------------------------------- |
+| Add a side project                | a new Markdown file in `src/content/work` |
+| Jobs, strengths, things made      | `src/lib/site.ts`                         |
+| Colors, type and layout           | `src/styles/site.css`                     |
+| The sunset lake                   | `src/scenes/lake.ts`                      |
+| The bass itself                   | `src/scenes/fish.txt`                     |
+| The lake bottom in the footer     | `src/scenes/lakebed.ts`                   |
+| Diagrams on project pages         | `src/components/Figure.astro`             |
+
+In `fish.txt` each digit is how light that part of the fish is, from 0 (dark
+markings) to 9 (pale belly). It is plain text, so redraw it in any editor.
+
+Scenes run on `src/scenes/stage.ts`, a character grid on a canvas. They stop off
+screen, when a visitor presses "Pause the water", and for anyone whose system
+asks for reduced motion.
+
+## Rules worth keeping
+
+- There is no email address on the site, on purpose. Contact goes through
+  LinkedIn.
+- `scripts/build-headers.mjs` writes a content security policy that only allows
+  the site's own files. Anything loaded from another host will be blocked.
 
 ## Resume
 
-`resume/resume.html` is the source; `public/resume.pdf` is generated from it.
+`resume/resume.html` is the source and `public/resume.pdf` is built from it with
+WeasyPrint (`apt install weasyprint`). Cloudflare does not build it, so commit
+the PDF.
 
 ```bash
-npm run resume       # published copy -> public/resume.pdf (no contact email)
-npm run resume:full  # full copy -> ~/assets-archive/ (outside the repo)
+npm run resume       # public/resume.pdf, with no contact email
+npm run resume:full  # ~/assets-archive/, with the email from resume/private.json
 ```
-
-Two builds from one source. `resume/public.css` sets `display: none` on
-anything marked `.private`, which keeps it out of the rendered page *and* the
-PDF's text layer — removal, not concealment. The email is `.private`, so the
-published copy routes contact through LinkedIn while the full copy, built
-outside the repo, keeps the address for applications.
-
-It links `src/styles/tokens.css` with `data-theme="light"`, so the resume takes
-its colours from the same tokens as the site — restyle the site and the resume
-follows. `resume/resume.css` holds print-only sizing in `pt`, because the
-site's fluid `vw`-based type scale means nothing on a fixed page.
-
-WeasyPrint is a system dependency (`apt install weasyprint`) and is NOT part of
-the Cloudflare build — regenerate locally and commit the PDF.
-
-The published copy is redacted: no phone number, no street-level location. The
-full version lives outside this repo and goes out with applications.
-
-## Design system rules
-
-The site is a token + component system so it can be edited visually at
-claude.ai/design. Two rules keep that working:
-
-1. **`src/styles/tokens.css` owns every value.** Colors, type scale, spacing,
-   radii, shadows, motion. Components reference custom properties and never
-   hard-code a hex, px, or ms. `src/styles/base.css` is the reset and element
-   defaults; it reads tokens only.
-2. **Section accents flow through `--section-accent`.** Each section sets it
-   once (`--hue-ai`, `--hue-print`, `--hue-music`, `--hue-art`,
-   `--hue-robotics`); everything nested — eyebrows, rules, hovers, tag pills —
-   inherits it. Add a discipline by adding a hue token and a `sections` entry.
-
-Light and dark both ship. Dark is the default look; the light theme re-points
-only the semantic layer. The nav toggle stores a choice in `localStorage`, and
-with JS off the site follows the system preference.
-
-### `design/` previews
-
-```bash
-npm run design     # regenerates design/ from the real stylesheets
-```
-
-Thirteen standalone previews, each with `<!-- @dsCard group="..." -->` on line
-one (groups: Brand, Type, Components, Sections). `scripts/build-design.mjs`
-inlines the actual `tokens.css`, `base.css`, and `components.css` — not copies
-— so a preview cannot drift from the site. Edit a token, re-run, every card
-updates.
-
-Pushed to the **colton-ink DS** project at claude.ai/design via the DesignSync
-tool. Re-run `npm run design` before any push so the previews match `main`.
-
-Previews are marked-up copies rather than imports, which lets one card show
-several states at once — a card in both grid densities, buttons across three
-section accents, a tile with and without its image.
-
-## Layout
-
-```
-src/
-  data/site.ts        site constants + the ordered section list (nav, footer,
-                      and the page outline all read from here)
-  styles/tokens.css   design tokens — the one file to restyle
-  styles/base.css     reset + element defaults
-  layouts/Base.astro  <head>, no-flash theme script, nav + footer shell
-  styles/components.css  every component's CSS — no .astro file has a <style>
-  components/         Button, TagPill, Card, GalleryTile, Lightbox,
-                      AudioPlayer, ContactBlock, Nav, Footer, Hero, Chapter,
-                      Section, SectionHeader, Placeholder
-  pages/index.astro   the single page: hero + two chapters + about
-design/               generated standalone previews (npm run design)
-scripts/              the preview generator
-```
-
-## Content still to land
-
-Placeholders marked in `index.astro` wait on: GLB models, /mc dashboard
-screenshots, 2–3 music tracks, painting photos, robotics notes, bio + resume
-PDF. Each is a `<Placeholder>` component — delete it as the real thing arrives.
