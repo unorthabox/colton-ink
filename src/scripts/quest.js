@@ -543,6 +543,11 @@ cv.addEventListener("pointerdown", (e) => {
   if (Math.abs(x - P.x) < 14 || y < G - 50) jump();
   goal = Math.max(12, Math.min(WW - 20, x));
 });
+// Holding a button, or the gap between two, must not start a text selection or
+// open the long press menu. The buttons listen to pointer events, which still fire.
+const pad = document.querySelector(".pad");
+pad.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+pad.addEventListener("contextmenu", (e) => e.preventDefault());
 document.querySelectorAll(".pad button").forEach((b) => {
   const k = b.dataset.k,
     on = (e) => {
