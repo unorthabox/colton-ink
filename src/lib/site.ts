@@ -1,9 +1,9 @@
-/** Facts used in more than one place, plus the career history from the resume. */
+/** Facts used in more than one place, plus the text of each section. */
 
 export const site = {
   name: "Colton Spahmer",
   description:
-    "Colton Spahmer is a network engineer in New York who builds AI agents that run a homelab, and makes art, music and 3D prints.",
+    "Colton Spahmer is a network engineer in New York. His resume and side projects, inside a small pixel art dungeon game.",
   /**
    * There is no email address on the site on purpose: scrapers harvest them.
    * Contact goes through LinkedIn.
@@ -13,39 +13,14 @@ export const site = {
   resume: "/resume.pdf",
 } as const;
 
-export const nav = [
-  { label: "Networking", href: "/#networking" },
-  { label: "Projects", href: "/#projects" },
-  { label: "About", href: "/#about" },
-  { label: "Resume", href: site.resume },
-];
-
-/** Branches of the tree on the home page, each a link. The first five have large
-    clumps of leaves; the last two are small, so keep those names short. */
-export const branches = [
-  { label: "networking", href: "#networking" },
-  { label: "side projects", href: "#projects" },
-  { label: "homelab", href: "/work/homelab/" },
-  { label: "mission control", href: "/work/mission-control/" },
-  { label: "made by hand", href: "#made" },
-  { label: "about", href: "#about" },
-  { label: "contact", href: "#contact" },
-];
-
-export const strengths = [
-  {
-    title: "Making vendors work together",
-    text: "I integrated RAD hardware into Ciena and Cisco networks across 50 to 100+ client sites, and was the subject-matter expert for the Megaplex-4100 and Megaplex-1.",
-  },
-  {
-    title: "Building Ethernet and WAN circuits",
-    text: "I engineered and deployed circuits to enterprise requirements on ETX-series and Megaplex platforms, legacy MP-2100, and AirMux wireless links.",
-  },
-  {
-    title: "Getting service back",
-    text: "I diagnose outages, drive the escalation and stay the main technical contact until there is a fix, for carriers and enterprise clients.",
-  },
-];
+/** The four sections. Each has a menu link and a gold block in the game, and the
+    ids are also used in scripts/quest.js. */
+export const sections = [
+  { id: "about", label: "About me" },
+  { id: "resume", label: "Resume" },
+  { id: "projects", label: "Side projects" },
+  { id: "models", label: "3D models" },
+] as const;
 
 export const jobs = [
   { years: "2026 to now", title: "NOC Technician", org: "FirstLight Fiber" },
@@ -56,10 +31,11 @@ export const jobs = [
   { years: "2014 to 2015", title: "After Hours Trouble Resolution Specialist II", org: "EarthLink Business" },
 ];
 
-/** Things without a page of their own yet. */
-export const made = [
-  { title: "Paint, plaster and grout", text: "Paintings, sculpture and mosaics." },
-  { title: "Music", text: "Tracks I write and produce." },
-  { title: "3D prints", text: "Objects I model and print, watched over by my own printer monitor." },
-  { title: "Robots", text: "The newest one. I'm learning it as I go." },
+export const projects = [
+  {
+    title: "The homelab",
+    text: "A Proxmox host where every service lives in its own container, and AI agents get a safe place to break things.",
+  },
+  { title: "Printer monitor", text: "My own watcher for the 3D printer. It runs in the lab next to everything else." },
+  { title: "Robots", text: "The newest one. I am learning it as I go." },
 ];

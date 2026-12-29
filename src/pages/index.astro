@@ -1,80 +1,72 @@
 ---
-import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import portrait from "../assets/about/colton-portrait.jpg";
-import { branches, jobs, made, site, strengths } from "../lib/site";
-
-const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
+import { jobs, projects, sections, site } from "../lib/site";
 ---
 
 <Base>
   <div class="hero" slot="hero">
+    <header>
+      <h1>{site.name}</h1>
+      <nav aria-label="Main">
+        {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+      </nav>
+    </header>
+    <button class="back" type="button" hidden><i></i>Resume game</button>
     <canvas
-      data-scene="tree"
       role="img"
-      aria-label="Text art of a red bonsai in a pot marked root bridge. Petals fall, and packets of light climb the trunk to a branch for each part of the site."
+      aria-label="Pixel art dungeon level with a castle, a server room, a robot forge and a giant 3D printer, and a gold block for each section"
     ></canvas>
-    <ul class="branches" aria-label="Branches">
-      {branches.map(({ label, href }) => <li><a data-branch href={href}>{label}</a></li>)}
-    </ul>
+    {sections.map(({ id, label }) => <a class="tag" data-k={id} href={`#${id}`}><span>{label}</span></a>)}
+    <div class="say">
+      <p>Jump into a gold block to open it.</p>
+      <small>Arrow keys walk, up jumps twice, space attacks. Click a block to skip ahead.</small>
+    </div>
+    <div class="pad">
+      <button type="button" data-k="ArrowLeft">Left</button>
+      <button type="button" data-k="ArrowRight">Right</button>
+      <button type="button" data-k="u">Jump</button>
+      <button type="button" data-k="s">Sword</button>
+    </div>
+    <noscript><style is:inline>.tag, .say, .pad { display: none !important; }</style></noscript>
   </div>
 
-  <p class="intro">
-    I'm a network engineer in New York with over a decade on carrier and
-    enterprise networks. After hours I build AI agents, run a homelab, and make
-    things by hand.
-  </p>
-
-  <section class="row" id="networking">
-    <h2 data-root>Networking</h2>
-    <div>
-      <ul class="list">
-        {strengths.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
-      </ul>
-      <table>
-        <caption>Where I've done it</caption>
-        <tbody>
-          {jobs.map(({ years, title, org }) => (
-            <tr><td>{years}</td><th scope="row">{title}</th><td>{org}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p>
-        B.S. in Information Security and Forensics from Rochester Institute of
-        Technology, with High Honors. The full history is in my{" "}<a href={site.resume}>resume</a>.
+  <section id="about">
+    <div class="in">
+      <h2>About me</h2>
+      <p class="big">
+        I am a network engineer in New York. I make carrier networks from different vendors work
+        together, and I build things at home when the shift ends.
       </p>
     </div>
   </section>
 
-  <section class="row" id="projects">
-    <h2 data-root>Side projects</h2>
-    <ul class="list">
-      {work.map(({ id, data }) => (
-        <li><h3><a href={`/work/${id}/`}>{data.title}</a></h3><p>{data.summary}</p></li>
-      ))}
-    </ul>
+  <section id="resume">
+    <div class="in">
+      <h2>Resume</h2>
+      <ol>
+        {jobs.map(({ years, title, org }) => <li><span>{years}</span><b>{title}</b><span>{org}</span></li>)}
+      </ol>
+      <p class="more"><a href={site.resume}>Full resume (PDF)</a></p>
+    </div>
   </section>
 
-  <section class="row" id="made">
-    <h2 data-root>Made by hand</h2>
-    <ul class="list">
-      {made.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
-    </ul>
-  </section>
-
-  <section class="row" id="about">
-    <h2 data-root>About</h2>
-    <div class="about">
-      <Image
-        src={portrait}
-        alt="Colton on a boat at golden hour, in a wide-brimmed hat and fishing vest, holding a largemouth bass."
-        widths={[320, 480, 800]}
-        sizes="(min-width: 52rem) 22rem, 90vw"
-      />
-      <div>
-        <p>I'm a network engineer by trade and a builder by default. Years of watching real networks fail is why I run my AI systems on hardware I racked myself.</p>
+  <section id="projects">
+    <div class="in">
+      <h2>Side projects</h2>
+      <div class="cards">
+        {projects.map(({ title, text }) => <article><h3>{title}</h3><p>{text}</p></article>)}
       </div>
     </div>
   </section>
+
+  <section id="models">
+    <div class="in">
+      <h2>3D models</h2>
+      <p class="big">Objects I model and print. The gallery goes here once the models are in.</p>
+    </div>
+  </section>
 </Base>
+
+<script>
+  import "../scripts/quest.js";
+</script>

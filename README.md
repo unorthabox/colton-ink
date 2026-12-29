@@ -1,7 +1,7 @@
 # colton.ink
 
-Colton Spahmer's portfolio: a networking career first, side projects second,
-wrapped around a bonsai made of text.
+Colton Spahmer's portfolio: a resume and side projects, inside a small pixel art
+dungeon game.
 
 Astro, static output, deployed by Cloudflare Pages on every push to `main`.
 Node 22 (see `.nvmrc`).
@@ -15,28 +15,30 @@ npm run preview
 
 ## Changing things
 
-| To change                         | Edit                                      |
-| --------------------------------- | ----------------------------------------- |
-| Add a side project                | a new Markdown file in `src/content/work` |
-| Jobs, strengths, things made      | `src/lib/site.ts`                         |
-| Colors, type and layout           | `src/styles/site.css`                     |
-| The tree's branches and links     | `branches` in `src/lib/site.ts`           |
-| The tree's shape                  | `src/scenes/tree.ts`                      |
-| The root beside the text          | `src/scenes/roots.ts`                     |
-| Fallen petals in the footer       | `src/scenes/ground.ts`                    |
-| Bark, petal and packet drawing    | `src/scenes/wood.ts`                      |
-| Diagrams on project pages         | `src/components/Figure.astro`             |
+| To change                           | Edit                     |
+| ----------------------------------- | ------------------------ |
+| Jobs, side projects, section names  | `src/lib/site.ts`        |
+| About me and 3D models text         | `src/pages/index.astro`  |
+| Colors, type and layout             | `src/styles/site.css`    |
+| The game                            | `src/scripts/quest.js`   |
 
-The tree is a joke about spanning tree, the protocol that gives a network one
-loop-free path to everything. Every clump of leaves is a real link, and white
-packets climb from the root bridge to each one. Any heading marked `data-root`
-gets a branch of the root beside it.
+## The game
 
-A complete patch panel version of the site is in the history at commit 3e7f8fd.
+One canvas with no game library. The knight, skeletons, armor and gargoyles are
+drawn from strings of letters, one letter per pixel, with a small color table
+beside each. The level is laid out by the lists near the top of the file:
+`PLAT` (floating stones), `BL` (gold blocks), `ZONE` (clickable buildings),
+`GATE` and `MOBS`.
 
-Scenes run on `src/scenes/stage.ts`, a character grid on a canvas. They stop off
-screen, when a visitor presses "Pause the petals", and for anyone whose system
-asks for reduced motion.
+- Every section can be reached without playing: from the menu, by clicking a
+  gold block or a building, or by scrolling.
+- Hitting a block pauses the game and scrolls to its section. "Resume game" or
+  Escape returns to the same spot.
+- Left alone, the knight plays by itself. It stands still for visitors whose
+  system asks for reduced motion.
+
+Earlier versions of the site are in the history: a text art bonsai at 6415d05
+and a patch panel at 3e7f8fd.
 
 ## Rules worth keeping
 

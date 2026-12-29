@@ -15,7 +15,8 @@
     "postbuild": "node scripts/build-headers.mjs"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource-variable/pixelify-sans": "^6.0.0",
     "astro": "^7.2.2"
   }
 }

@@ -3,18 +3,10 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Page not found">
-  <div class="missing">
-    <h1 data-root>This branch was pruned</h1>
-    <pre class="figure" aria-hidden="true">{String.raw`
-        &@%*&
-      %&@&*%&@&
-        '%#('
-           \#\
-            )%)     *
-           (#(   ,
-      .____)%(____.     o
-      |           |
-       \_________/   *`}</pre>
-    <p>There is no page at this address. <a href="/">Go to the home page</a>.</p>
-  </div>
+  <section class="missing">
+    <div class="in">
+      <h1>This room is empty</h1>
+      <p class="big">There is no page at this address. <a href="/">Go back to the dungeon</a>.</p>
+    </div>
+  </section>
 </Base>
