@@ -4,9 +4,9 @@ Party games for up to 8 people on one couch. The TV shows `colton.ink/snackbox`.
 join at `colton.ink/play` with the 4 digit code (or the QR code) and become the controllers.
 
 Everyone types a name → the first player picks a game → the game, with its own setup such as
-characters and computer players → results → play again, select another game, or go back to the
-main menu, which shows the big code so more people can join. The first player can also turn
-the music off and end a game.
+characters and computer players → results → the first player goes back to the character select,
+to the game select, or to the main menu, which shows the big code so more people can join. The
+first player can also turn the music off and end a game.
 
 ## Play it at home without deploying
 
@@ -37,7 +37,8 @@ the Worker, so the site's security policy does not need to change.
 A game is a folder in `games/` and one entry in `games/index.js`. The entry has its `id`,
 `name`, `blurb`, `cover` picture (640x360, in `public/snackbox/`), `min` players, and
 `bots: true` if computer players can fill in. Such a game can be picked by one person, so it
-adds the computer players itself and waits until there are `min` players. Nothing else outside
+adds the computer players itself and waits until there are `min` players. `again` renames the
+"Play again" button. Nothing else outside
 the folder changes.
 
 The folder has two files. This is a whole game, where the first to 20 taps wins:

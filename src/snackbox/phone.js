@@ -77,8 +77,9 @@ function render() {
   for (const e of document.querySelectorAll('.shell .who')) e.textContent = v.name;
   if (s === 'results') {
     $('#place').textContent = v.place ? (v.place === 1 ? 'You won!' : `You finished #${v.place}`) : 'Good game!';
-    $('#ready').textContent = v.ready ? 'Ready!' : 'Play again'; $('#ready').classList.toggle('on', v.ready);
-    $('#againtext').textContent = v.countdown ? `Starting in ${v.countdown}` : v.short ? 'One more player is needed.' : v.ready && v.waiting.length ? `Waiting for ${v.waiting.join(', ')}` : 'The next round starts when everyone is ready.';
+    for (const id of ['#again', '#other', '#menu']) $(id).hidden = !v.leader;
+    $('#again').textContent = v.again || 'Play again'; $('#again').disabled = !!v.short;
+    $('#againtext').textContent = !v.leader ? `${v.lead} is choosing what\u2019s next.` : v.short ? 'This game needs more players.' : '';
   }
   if (s === 'menu') {
     $('#menuhead').textContent = v.leader ? 'Pick a game' : `${v.lead} is picking a game`;
@@ -89,7 +90,7 @@ function render() {
     $('#music').textContent = `Music: ${v.music ? 'on' : 'off'}`; $('#music').setAttribute('aria-pressed', v.music);
   }
 }
-$('#ready').onclick = () => send({ ready: !view.ready });
+$('#again').onclick = () => send({ again: 1 });
 $('#menu').onclick = () => send({ menu: 1 });
 $('#other').onclick = () => send({ games: 1 });
 $('#back').onclick = () => send({ menu: 1 });
