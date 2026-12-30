@@ -21,6 +21,7 @@ npm run preview
 | About me and 3D models text         | `src/pages/index.astro`  |
 | Colors, type and layout             | `src/styles/site.css`    |
 | The game                            | `src/scripts/quest.js`   |
+| Snackbox, the party games | `src/snackbox/README.md`    |
 
 ## The game
 

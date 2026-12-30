@@ -1,0 +1,21 @@
+---
+/** Bare full screen page for the party game: no site header or footer. */
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/pixelify-sans";
+import "../snackbox/snackbox.css";
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#241a30" />
+  </head>
+  <slot />
+</html>

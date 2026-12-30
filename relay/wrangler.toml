@@ -1,0 +1,13 @@
+name = "snackbox-relay"
+main = "worker.js"
+compatibility_date = "2026-04-07"
+# Reached only through colton.ink (functions/snackbox/ws.js).
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

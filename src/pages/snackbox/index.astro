@@ -1,0 +1,41 @@
+---
+import Game from "../../layouts/Game.astro";
+---
+
+<Game title="Snackbox" description="Party games for the couch. The TV shows the game and phones are the controllers.">
+  <body class="tv" data-screen="lobby">
+    <p id="notice" role="status">Opening a room…</p>
+    <main>
+      <section class="s-lobby">
+        <h1>Snack<span>box</span></h1>
+        <div class="joinrow">
+          <canvas id="qr" role="img" aria-label="QR code that opens the game on a phone"></canvas>
+          <div>
+            <p>Scan this, or on your phone go to</p>
+            <p id="url"></p>
+            <p>and type the code</p>
+            <div id="code"></div>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <ul id="slots" class="cards"></ul>
+      </section>
+      <section class="s-menu">
+        <h2>Pick a game</h2>
+        <ul id="games"></ul>
+        <p id="menutext" class="status" role="status"></p>
+      </section>
+      <section class="s-results">
+        <h2 id="winner"></h2>
+        <ul id="ranks" class="cards"></ul>
+        <p id="again" class="status"></p>
+      </section>
+    </main>
+    <div id="game"></div>
+    <p id="mini"></p>
+    <p id="hint">Click anywhere for sound and full screen. M turns the music on or off</p>
+    <script>
+      import "../../snackbox/host.js";
+    </script>
+  </body>
+</Game>
