@@ -76,6 +76,7 @@ main > section, .phone > section, .phone > form { display: none; }
 #codein { letter-spacing: 0.35em; }
 .big { width: min(100%, 340px); min-height: 64px; padding: 14px; font-size: 28px; }
 .big:disabled { opacity: 0.6; }
+.big.quiet { min-height: 54px; font-size: 22px; background: var(--stone); color: var(--ink); }
 .big.on { background: #4fd67a; }
 #err { min-height: 1.4em; color: #ffb3bd; font-weight: 700; }
 #banner { position: fixed; z-index: 9; top: 0; left: 0; right: 0; padding: max(10px, env(safe-area-inset-top)) 10px 10px; background: var(--gold); color: var(--on-gold); text-align: center; font-weight: 700; }

@@ -62,6 +62,7 @@ function render() {
     $('#ready').textContent = v.ready ? 'Ready!' : v.screen === 'results' ? 'Play again' : 'I\u2019m ready';
     $('#ready').classList.toggle('on', v.ready);
     $('#lobbytext').textContent = v.countdown ? `Starting in ${v.countdown}` : v.count < 2 ? 'It takes two to fight.' : v.ready && v.waiting.length ? `Waiting for ${v.waiting.join(', ')}` : 'The game starts when everyone is ready.';
+    $('#menu').hidden = v.screen !== 'results';
     $('#leader').hidden = !v.leader;
     $('#bots').textContent = v.bots;
     $('#music').textContent = v.music ? 'On' : 'Off'; $('#music').setAttribute('aria-pressed', v.music);
@@ -81,6 +82,7 @@ function render() {
   if (s === 'out') $('#outplace').textContent = v.place === 1 ? 'You won!' : `Out! #${v.place}`;
 }
 $('#ready').onclick = () => link?.send({ ready: !view.ready });
+$('#menu').onclick = () => link?.send({ menu: 1 });
 $('#more').onclick = () => link?.send({ bots: 1 });
 $('#less').onclick = () => link?.send({ bots: -1 });
 $('#music').onclick = () => link?.send({ music: !view.music });

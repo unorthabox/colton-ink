@@ -87,6 +87,7 @@ function act(p, d) {
     return;
   }
   if ('ready' in d && (screen === 'lobby' || screen === 'results')) { p.ready = !!d.ready; if (p.ready) sfx('ready'); }
+  if (d.menu && screen === 'results') return go('lobby'); // same room, so more people can join
   if (d.char && screen === 'pick' && !p.locked && CHARACTERS.some((c) => c.id === d.char)) p.char = d.char;
   if ('lock' in d && screen === 'pick') { p.locked = !!d.lock; if (p.locked) sfx('ready'); }
   if (d.vote && screen === 'map' && MAPS.some((m) => m.id === d.vote)) p.vote = d.vote;

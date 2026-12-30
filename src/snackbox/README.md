@@ -4,7 +4,8 @@ A couch fighting game for up to 8 players. The TV shows
 `colton.ink/snackbox`, phones join at `colton.ink/play` with the
 4 digit code (or the QR code) and become the controllers.
 
-Lobby, where everyone presses ready → choose a fighter → vote for a map → fight → results → again.
+Lobby, where everyone presses ready → choose a fighter → vote for a map → fight → results → again,
+or back to the main menu so more people can join.
 The first person in can add computer players and end a fight.
 
 ## Play it at home without deploying
