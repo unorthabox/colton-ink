@@ -7,7 +7,8 @@ import { Match } from './sim.js';
 import { Bot } from './bot.js';
 import { hostRoom } from './net.js';
 import { portrait, drawFighter, drawShot, drawBackdrop, drawPlatforms, drawMapPreview, INK } from './draw.js';
-import { sfx, unlock, soundOn } from './sfx.js';
+import { sfx, unlock, soundOn, audio } from './sfx.js';
+import { music, setMusic, musicOn, pumpMusic } from './music.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -92,6 +93,7 @@ function act(p, d) {
   if (p === leader()) {
     if (d.bots === 1 && screen !== 'map' && screen !== 'fight') addBot();
     if (d.bots === -1 && screen !== 'map' && screen !== 'fight') { const b = players.findLast((q) => q.bot); if (b) players.splice(players.indexOf(b), 1); }
+    if ('music' in d) setMusic(!!d.music);
     if (d.end && screen === 'fight') { match = null; go('lobby'); }
   }
   update();
@@ -145,7 +147,7 @@ function push() {
     if (!p.connected) continue;
     const f = match?.fighters.find((q) => q.id === p.pid);
     const v = { screen, name: p.name, color: p.color, leader: p === lead };
-    if (screen === 'lobby' || screen === 'results') Object.assign(v, { ready: p.ready, waiting: present().filter((q) => !q.ready).map((q) => q.name), count: players.length, bots, countdown });
+    if (screen === 'lobby' || screen === 'results') Object.assign(v, { ready: p.ready, waiting: present().filter((q) => !q.ready).map((q) => q.name), count: players.length, bots, countdown, music: musicOn() });
     if (screen === 'pick') Object.assign(v, { char: p.char, locked: p.locked, waiting: present().filter((q) => !q.locked).map((q) => q.name) });
     if (screen === 'map') v.vote = p.vote;
     if (screen === 'fight') Object.assign(v, f ? { stocks: f.stocks, place: f.stocks ? 0 : f.place } : { screen: 'wait' });
@@ -322,11 +324,18 @@ function loop(ms) {
 }
 requestAnimationFrame(loop);
 
+// ---- music: one tune for the menus, one per map, faster near the end
+setInterval(() => {
+  if (screen !== 'fight') music('menu');
+  else music(match.over ? null : match.map.id, match.timeLeft <= 30 * 60 ? 1.18 : 1);
+  pumpMusic(...audio());
+}, 60);
+
 // ---- sound and full screen need a click or key
 const hint = () => { $('#hint').hidden = soundOn() && !!document.fullscreenElement; };
 const wakeUp = () => { unlock(); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); setTimeout(hint, 300); };
 addEventListener('click', wakeUp);
-addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'Enter') wakeUp(); });
+addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat) { setMusic(!musicOn()); push(); } if (e.key === 'f' || e.key === 'Enter') wakeUp(); });
 document.addEventListener('fullscreenchange', hint);
 navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); });

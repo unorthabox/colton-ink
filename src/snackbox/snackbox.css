@@ -80,9 +80,10 @@ main > section, .phone > section, .phone > form { display: none; }
 #err { min-height: 1.4em; color: #ffb3bd; font-weight: 700; }
 #banner { position: fixed; z-index: 9; top: 0; left: 0; right: 0; padding: max(10px, env(safe-area-inset-top)) 10px 10px; background: var(--gold); color: var(--on-gold); text-align: center; font-weight: 700; }
 .who { color: var(--c); font: 800 24px/1.1 var(--body); }
-#leader { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+#leader { display: grid; grid-template-columns: auto 52px 3ch 52px; align-items: center; gap: 12px; text-align: left; margin-top: 10px; }
 #leader button { width: 52px; height: 52px; font-size: 30px; }
-#leader b { font: 800 26px var(--body); min-width: 1ch; }
+#leader #music { grid-column: 2 / -1; width: 100%; font-size: 22px; }
+#leader b { text-align: center; font: 800 26px var(--body); min-width: 1ch; }
 .phone[data-screen="pick"] .s-pick { display: flex; flex-direction: column; gap: 14px; }
 #grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #grid button, .phone #maps button { padding: 4px; background: var(--stone); color: var(--ink); font-size: 15px; }

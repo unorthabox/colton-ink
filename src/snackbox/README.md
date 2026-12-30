@@ -58,6 +58,12 @@ the Worker, so the site's security policy does not need to change.
 
 Add an entry to `maps.js`. The colors come from `THEMES` in `draw.js`.
 
+## Change the music
+
+The tunes are original and written as text in `music.js`: a chord, then eight notes, per
+bar. `menu` plays between fights, and each map plays the tune with its `id`. A new map
+needs a tune with the same name. M on the TV, or the first player's phone, turns music off.
+
 ## Files
 
 | File | What it does |
@@ -67,5 +73,6 @@ Add an entry to `maps.js`. The colors come from `THEMES` in `draw.js`.
 | `bot.js` | Computer players |
 | `host.js` | The TV page |
 | `phone.js` | The phone page |
-| `draw.js`, `sfx.js` | Pixel art and sound |
+| `draw.js`, `sfx.js` | Pixel art and sound effects |
+| `music.js` | The tunes |
 | `net.js` | Connection to the relay |

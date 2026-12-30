@@ -1,6 +1,7 @@
 // Small synthesized sounds, so there are no audio files to load. Browsers keep
 // sound off until someone clicks or presses a key on the TV page.
 let ac, out;
+export const audio = () => [ac, out];
 export const soundOn = () => ac?.state === 'running';
 export function unlock() {
   if (!ac) {
