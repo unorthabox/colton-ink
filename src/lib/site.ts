@@ -13,13 +13,14 @@ export const site = {
   resume: "/resume.pdf",
 } as const;
 
-/** The four sections. Each has a menu link and a gold block in the game, and the
+/** The five sections. Each has a menu link and a gold block in the game, and the
     ids are also used in scripts/quest.js. */
 export const sections = [
   { id: "about", label: "About me" },
   { id: "resume", label: "Resume" },
   { id: "projects", label: "Side projects" },
   { id: "models", label: "3D models" },
+  { id: "games", label: "Games" },
 ] as const;
 
 export const jobs = [
@@ -38,4 +39,13 @@ export const projects = [
   },
   { title: "Printer monitor", text: "My own watcher for the 3D printer. It runs in the lab next to everything else." },
   { title: "Robots", text: "The newest one. I am learning it as I go." },
+];
+
+/** Shown in this order. A game on this site gets a path, one elsewhere a full address. */
+export const games = [
+  {
+    title: "Snackbox",
+    href: "/snackbox/",
+    text: "Party games for the couch. The TV shows the game and phones are the controllers.",
+  },
 ];

@@ -15,13 +15,13 @@ npm run preview
 
 ## Changing things
 
-| To change                           | Edit                     |
-| ----------------------------------- | ------------------------ |
-| Jobs, side projects, section names  | `src/lib/site.ts`        |
-| About me and 3D models text         | `src/pages/index.astro`  |
-| Colors, type and layout             | `src/styles/site.css`    |
-| The game                            | `src/scripts/quest.js`   |
-| Snackbox, the party games | `src/snackbox/README.md`    |
+| To change                            | Edit                     |
+| ------------------------------------ | ------------------------ |
+| Jobs, projects, games, section names | `src/lib/site.ts`        |
+| About me and 3D models text          | `src/pages/index.astro`  |
+| Colors, type and layout              | `src/styles/site.css`    |
+| The game                             | `src/scripts/quest.js`   |
+| Snackbox, the party games            | `src/snackbox/README.md` |
 
 ## The game
 
