@@ -12,27 +12,21 @@ import Game from "../layouts/Game.astro";
       <button id="joinbtn" class="big">Join</button>
       <p id="err" role="alert"></p>
     </form>
-    <section class="s-lobby shell">
-      <p class="who"></p>
-      <h2 id="place">You’re in!</h2>
-      <button id="ready" class="big" type="button">I’m ready</button>
-      <button id="menu" class="big quiet" type="button" hidden>Back to main menu</button>
-      <p id="lobbytext"></p>
-      <div id="leader" hidden>
-        <span>Computer players</span>
-        <button id="less" type="button" aria-label="Remove a computer player">−</button>
-        <b id="bots">0</b>
-        <button id="more" type="button" aria-label="Add a computer player">+</button>
-        <span>Music</span>
-        <button id="music" type="button" aria-label="Music">On</button>
-      </div>
-    </section>
     <section class="s-menu shell">
       <p class="who"></p>
       <h2 id="menuhead"></h2>
       <div id="games"></div>
       <p id="menunote"></p>
       <button id="back" class="big quiet" type="button">Back to main menu</button>
+      <button id="music" class="big quiet" type="button"></button>
+    </section>
+    <section class="s-results shell">
+      <p class="who"></p>
+      <h2 id="place"></h2>
+      <button id="again" class="big" type="button"></button>
+      <p id="againtext"></p>
+      <button id="other" class="big quiet" type="button">Back to game select</button>
+      <button id="menu" class="big quiet" type="button">Back to main menu</button>
     </section>
     <div id="game"></div>
     <section class="s-wait shell">

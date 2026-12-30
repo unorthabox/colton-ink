@@ -5,7 +5,7 @@ import { MAX_PLAYERS, COLORS } from './config.js';
 import { GAMES, gameById } from './games/index.js';
 import { hostRoom } from './net.js';
 import { avatar } from './avatars.js';
-import { el, card, waitingFor } from './ui.js';
+import { el, card } from './ui.js';
 import { sfx, unlock, soundOn, audio } from './sfx.js';
 import { MENU_TUNE, music, setMusic, musicOn, pumpMusic } from './music.js';
 
@@ -14,13 +14,14 @@ const now = () => performance.now();
 const clean = (s) => String(s ?? '').replace(/[\p{C}]/gu, '').trim().slice(0, 12);
 const BOT_NAMES = ['Mort', 'Grub', 'Dreg', 'Fang', 'Moss', 'Soot', 'Wart'];
 
-const players = []; // {pid, name, slot, color, connected, bot, ready, order, seen, memory}
-let screen = 'lobby', countdown = 0, relayUp = false, order = 0;
+const players = []; // {pid, name, slot, color, connected, bot, order, seen, memory}
+let screen = 'lobby', relayUp = false, order = 0;
 let current = null, game = null, loading = false, results = null; // current = entry in GAMES, game = its running code
 const humans = () => players.filter((p) => !p.bot);
 const present = () => humans().filter((p) => p.connected);
 const leader = () => present().sort((a, b) => a.order - b.order)[0];
-const canPlay = (g) => (g.bots ? present().length + players.filter((p) => p.bot).length : present().length) >= g.min;
+// A game with computer players can be picked by one person: it waits for enough players itself.
+const canPlay = (g) => present().length >= (g.bots ? 1 : g.min);
 
 // ---- phones
 const net = hostRoom({
@@ -53,7 +54,7 @@ function hello(pid, p, d) {
   const fresh = !p;
   if (fresh) {
     if (players.length >= MAX_PLAYERS) {
-      const bot = screen !== 'game' && players.findLast((q) => q.bot);
+      const bot = (screen !== 'game' || game?.open?.()) && players.findLast((q) => q.bot);
       if (!bot) return net.kick(pid);
       players.splice(players.indexOf(bot), 1);
     }
@@ -67,34 +68,37 @@ function hello(pid, p, d) {
 }
 function addPlayer(extra) {
   const slot = [...COLORS.keys()].find((i) => !players.some((p) => p.slot === i));
-  const p = { slot, color: COLORS[slot], connected: true, bot: false, ready: false, order: order++, name: '', memory: {}, ...extra };
+  const p = { slot, color: COLORS[slot], connected: true, bot: false, order: order++, name: '', memory: {}, ...extra };
   players.push(p);
   players.sort((a, b) => a.slot - b.slot);
   return p;
 }
 function addBot() {
-  if (players.length < MAX_PLAYERS) addPlayer({ pid: 'bot' + order, bot: true, ready: true, name: BOT_NAMES.find((n) => !players.some((p) => p.name === n)) });
+  if (players.length < MAX_PLAYERS) addPlayer({ pid: 'bot' + order, bot: true, name: BOT_NAMES.find((n) => !players.some((p) => p.name === n)) });
 }
 function removeBot() { const b = players.findLast((q) => q.bot); if (b) players.splice(players.indexOf(b), 1); }
 
 function act(p, d) {
   if (p === leader()) {
     if ('music' in d) setMusic(!!d.music);
-    if (screen !== 'game') { if (d.bots === 1) addBot(); if (d.bots === -1) removeBot(); }
-    if (d.pick && screen === 'menu') { const g = gameById(d.pick); if (g && canPlay(g)) return startGame(g); }
+    if (d.pick && picking()) { const g = gameById(d.pick); if (g && canPlay(g)) return startGame(g); }
     if (d.end && screen === 'game') return go('lobby');
+    if (d.games && !picking()) return go('menu');
+    if (d.again && screen === 'results' && canPlay(current)) return startGame(current);
+    if (d.menu && (screen === 'results' || screen === 'menu')) return go('lobby'); // same room, so more people can join
   }
   if (screen === 'game') return game?.message(p, d);
-  if ('ready' in d && screen !== 'menu') { p.ready = !!d.ready; if (p.ready) sfx('ready'); }
-  if (d.menu && (screen === 'results' || (screen === 'menu' && p === leader()))) return go('lobby'); // same room, so more people can join
   update();
 }
 
-// ---- flow: lobby > menu > game > results > the same game again, or the lobby
+// ---- flow: lobby > game > results > the same game again, the menu, or the lobby.
+// The lobby is the main menu, with the big code. The menu shows only the games. The first
+// player can pick a game on either one.
+const picking = () => screen === 'lobby' || screen === 'menu';
 function go(next) {
   if (screen === 'game') { game?.destroy(); game = null; $('#game').replaceChildren(); document.body.classList.remove('immersive'); }
-  screen = next; countdown = 0;
-  for (const p of humans()) p.ready = false;
+  screen = next;
+  if (picking()) while (players.some((p) => p.bot)) removeBot(); // they belong to the game that added them
   if (next !== 'game') update(); // startGame() does it once the game exists
 }
 
@@ -113,6 +117,9 @@ async function startGame(entry) {
     root,
     get players() { return players.filter((p) => entry.bots || !p.bot); }, // everyone in the room, also people who joined late
     present: () => present(),
+    leader: () => leader(),
+    min: entry.min,
+    bots: (n) => (n > 0 ? addBot() : removeBot()),
     memory: (p) => (p.memory[entry.id] ??= {}),
     send: (pid, d) => net.to(pid, d),
     refresh: push,
@@ -123,36 +130,26 @@ async function startGame(entry) {
   update();
 }
 
-// Called after every change: move on when everyone is ready.
+// Called after every change.
 function update() {
   if (screen === 'game') { game?.changed?.(); push(); return render(); }
-  if (screen === 'lobby' || screen === 'results') {
-    const here = present(), set = here.length > 0 && here.every((p) => p.ready) && (screen === 'lobby' || canPlay(current));
-    if (set && !countdown) countdown = 3; else if (!set) countdown = 0;
-  }
   render();
 }
 
 setInterval(() => {
   let changed = false;
   if (screen !== 'game') for (const p of humans()) if (!p.connected && now() - p.seen > 20000) { players.splice(players.indexOf(p), 1); changed = true; }
-  if (countdown > 0) {
-    countdown--; changed = true;
-    if (countdown) sfx('tick'); else if (screen === 'lobby') return go('menu'); else return void startGame(current);
-  }
   game?.second?.();
   if (changed) update();
 }, 1000);
 
 // What each phone should show. Only sent when it changed.
 function push() {
-  const lead = leader(), bots = players.filter((p) => p.bot).length;
+  const lead = leader();
   for (const p of present()) {
     const v = { screen, name: p.name, color: p.color, leader: p === lead };
-    if (screen === 'lobby' || screen === 'results') Object.assign(v, { ready: p.ready, waiting: present().filter((q) => !q.ready).map((q) => q.name), countdown });
-    if (screen !== 'game') Object.assign(v, { bots, music: musicOn() });
-    if (screen === 'menu') Object.assign(v, { lead: lead.name, can: GAMES.filter(canPlay).map((g) => g.id) });
-    if (screen === 'results') Object.assign(v, { place: results.ranks.find((r) => r.pid === p.pid)?.place || 0, short: !canPlay(current) });
+    if (picking()) Object.assign(v, { music: musicOn(), lead: lead.name, can: GAMES.filter(canPlay).map((g) => g.id) });
+    if (screen === 'results') Object.assign(v, { lead: lead.name, again: current.again, place: results.ranks.find((r) => r.pid === p.pid)?.place || 0, short: !canPlay(current) });
     if (screen === 'game') { const g = game?.view(p); if (g) Object.assign(v, { game: current.id, view: g }); else v.screen = 'wait'; }
     const s = JSON.stringify(v);
     if (s !== p.sent) { p.sent = s; net.to(p.pid, { view: v }); }
@@ -167,17 +164,17 @@ function render(tries = 0) {
   document.body.dataset.screen = screen;
   $('#notice').hidden = relayUp || screen === 'game';
   if (!relayUp) $('#notice').textContent = tries >= 3 ? 'Can\u2019t reach the game server, so phones can\u2019t join yet. Still trying.' : 'Opening a room\u2026';
-  const here = present(), waiting = waitingFor(here.filter((p) => !p.ready)), lead = leader();
-  if (screen === 'lobby') $('#status').textContent = countdown ? `Starting in ${countdown}` : here.length ? waiting : 'Waiting for the first player';
-  if (screen === 'menu') $('#menutext').textContent = !lead ? 'Waiting for a player' : GAMES.some(canPlay) ? `${lead.name} picks on their phone` : `One more player needed. ${lead.name} can add a computer player`;
-  if (screen === 'results') $('#again').textContent = countdown ? `Next round in ${countdown}` : canPlay(current) ? waiting : 'One more player needed to go again';
+  const lead = leader();
+  if (screen === 'lobby') $('#status').textContent = lead ? `${lead.name} picks a game on their phone` : 'Waiting for the first player';
+  if (screen === 'menu') $('#menutext').textContent = !lead ? 'Waiting for a player' : `${lead.name} picks on their phone`;
+  if (screen === 'results') $('#again').textContent = !lead ? 'Waiting for a player' : `${lead.name} chooses what\u2019s next on their phone`;
 
-  const key = JSON.stringify([screen, players.map((p) => [p.pid, p.name, p.ready, p.connected]), GAMES.map(canPlay)]);
+  const key = JSON.stringify([screen, players.map((p) => [p.pid, p.name, p.connected]), GAMES.map(canPlay)]);
   if (key === built || screen === 'game') return;
   built = key; paints = [];
   if (screen === 'lobby') $('#slots').replaceChildren(...COLORS.slice(0, MAX_PLAYERS).map((c, i) => {
     const p = players.find((q) => q.slot === i);
-    return p ? card(p, p.bot ? 'computer' : !p.connected ? 'lost signal' : p.ready ? 'READY' : 'not ready', picture((cv, t) => avatar(cv, p, t, p.ready)), p.ready) : el('li', 'card empty');
+    return p ? card(p, !p.connected ? 'lost signal' : p === lead ? 'picks the game' : 'joined', picture((cv, t) => avatar(cv, p, t, false)), p.connected) : el('li', 'card empty');
   }));
   if (screen === 'menu') $('#games').replaceChildren(...GAMES.map((g) => {
     const d = el('li', 'map'), img = el('img'); img.src = g.cover; img.alt = '';
@@ -190,7 +187,7 @@ function render(tries = 0) {
     $('#ranks').replaceChildren(...results.ranks.map((r) => {
       const p = players.find((q) => q.pid === r.pid), first = r.place === 1;
       const d = card(r, `#${r.place}`, picture((cv, t) => (r.paint ? r.paint(cv, t, first) : p && avatar(cv, p, t, first))), first);
-      d.append(el('small', '', r.note || ''), el('small', 'rd', !p?.bot && p?.ready ? 'ready' : ' '));
+      d.append(el('small', '', r.note || ''));
       return d;
     }));
   }

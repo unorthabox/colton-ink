@@ -14,13 +14,16 @@
 .phone .grid canvas, .phone .f-maps canvas { width: 100%; display: block; }
 .phone .grid button.on, .phone .f-maps button.on { background: var(--dark); border-color: var(--c); }
 .info { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.f-bots { display: grid; grid-template-columns: auto 52px 2ch 52px; align-items: center; gap: 12px; text-align: left; }
+.f-bots button { width: 52px; height: 52px; font-size: 30px; }
+.f-bots b { text-align: center; font: 800 26px var(--body); }
 .spec { font-size: 15px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; width: min(100%, 340px); align-items: center; text-align: left; font-size: 15px; }
 dd { height: 12px; background: var(--dark); } dd i { display: block; height: 100%; background: var(--c); }
 .phone .f-maps { display: flex; flex-direction: column; gap: 12px; width: min(100%, 340px); }
 .phone .f-maps button { font-size: 20px; }
 @media (orientation: landscape) {
-  .phone [data-phase="pick"] .f-pick { flex-direction: row; align-items: center; }
+  .phone [data-phase="pick"] .f-pick { flex-direction: row; align-items: safe center; }
   .phone .f-pick > * { flex: 1; }
   .phone .f-maps { flex-direction: row; width: 100%; } .phone .f-maps button { flex: 1; }
 }

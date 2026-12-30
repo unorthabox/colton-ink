@@ -15,6 +15,8 @@ export default function create({ root, send }) {
         <h2></h2><p class="tag"></p>
         <dl><dt>Speed</dt><dd><i class="sp"></i></dd><dt>Power</dt><dd><i class="pw"></i></dd><dt>Weight</dt><dd><i class="wt"></i></dd></dl>
         <p class="spec"></p><button class="lock big" type="button"></button><p class="text"></p>
+        <div class="f-bots"><span>Computer players</span><button class="less" type="button" aria-label="Remove a computer player">\u2212</button><b></b><button class="more" type="button" aria-label="Add a computer player">+</button></div>
+        <button class="other big quiet" type="button">Back to game select</button>
       </div>
     </section>
     <section class="f-map"><h2>Vote for a map</h2><div class="f-maps"></div></section>
@@ -40,6 +42,9 @@ export default function create({ root, send }) {
     b.append(cv, el('span', '', m.name)); b.onclick = () => send({ vote: m.id }); $('.f-maps').append(b);
   }
   $('.lock').onclick = () => send({ lock: !v.locked });
+  $('.less').onclick = () => send({ bots: -1 });
+  $('.more').onclick = () => send({ bots: 1 });
+  $('.other').onclick = () => send({ games: 1 });
   const mark = (box, id, disabled) => { for (const b of $(box).children) { const on = b.dataset.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = !!disabled; } };
   const anim = (ms) => { raf = requestAnimationFrame(anim); if (v?.phase === 'pick') for (const p of portraits) portrait(p.cv, p.ch, v.color, ms / 1000, { cheer: v.locked && p.ch.id === v.char }); };
   raf = requestAnimationFrame(anim);
@@ -55,8 +60,9 @@ export default function create({ root, send }) {
         $('.info h2').textContent = ch.name; $('.tag').textContent = ch.tagline; $('.spec').textContent = ch.special;
         bar('.sp', (ch.run - 4) * 14); bar('.wt', (ch.weight - 60) * 1.3); bar('.pw', (ch.moves.side.hits[0].dmg - 9) * 10);
         $('.lock').textContent = v.locked ? 'Locked in! Tap to change' : `Fight as ${ch.name}`; $('.lock').classList.toggle('on', v.locked);
-        $('.info .text').textContent = v.locked && v.waiting.length ? `Waiting for ${v.waiting.join(', ')}` : '';
+        $('.info .text').textContent = v.short ? (me.leader ? 'You need one more player. Get a friend, or add a computer player.' : 'One more player is needed.') : v.locked && v.waiting.length ? `Waiting for ${v.waiting.join(', ')}` : '';
       }
+      if (phase === 'pick') { $('.f-bots').hidden = $('.other').hidden = !me.leader; $('.f-bots b').textContent = v.bots; }
       if (phase === 'map') mark('.f-maps', v.vote);
       if (phase === 'fight') pad.render(me, v.stocks);
       if (phase === 'out') { $('.f-out .who').textContent = me.name; $('.f-out h2').textContent = v.place === 1 ? 'You won!' : `Out! #${v.place}`; }
