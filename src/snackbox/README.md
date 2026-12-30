@@ -3,9 +3,10 @@
 Party games for up to 8 people on one couch. The TV shows `colton.ink/snackbox`. Phones
 join at `colton.ink/play` with the 4 digit code (or the QR code) and become the controllers.
 
-Lobby, where everyone types a name and presses ready → the first player picks a game → the
-game → results → the same game again, or back to the main menu so more people can join.
-The first player can also add computer players, turn the music off and end a game.
+Everyone types a name → the first player picks a game → the game, with its own setup such as
+characters and computer players → results → play again, select another game, or go back to the
+main menu, which shows the big code so more people can join. The first player can also turn
+the music off and end a game.
 
 ## Play it at home without deploying
 
@@ -35,7 +36,9 @@ the Worker, so the site's security policy does not need to change.
 
 A game is a folder in `games/` and one entry in `games/index.js`. The entry has its `id`,
 `name`, `blurb`, `cover` picture (640x360, in `public/snackbox/`), `min` players, and
-`bots: true` if computer players can fill in. Nothing else outside the folder changes.
+`bots: true` if computer players can fill in. Such a game can be picked by one person, so it
+adds the computer players itself and waits until there are `min` players. Nothing else outside
+the folder changes.
 
 The folder has two files. This is a whole game, where the first to 20 taps wins:
 
@@ -69,7 +72,8 @@ export default function create({ root, send }) {
 ```
 
 The TV side gets `ctx`: `root` (its part of the page), `players`, `present()` (people whose
-phones are connected), `memory(p)` (an object kept for that player between rounds),
+phones are connected), `leader()` (the first player), `min`, `bots(1)` and `bots(-1)` (add or
+remove a computer player, which has `bot: true`), `memory(p)` (an object kept for that player between rounds),
 `send(pid, data)`, `refresh()` (after changing what `view` returns), `immersive(on)` (hides
 the corner text) and `finish(result)`. It may also return:
 
@@ -77,12 +81,14 @@ the corner text) and `finish(result)`. It may also return:
 | --- | --- |
 | `step()`, `draw(seconds)`, `second()` | Called 60 times a second, once per picture, once a second |
 | `join(p)`, `left(p)`, `changed()` | Someone joined, lost connection, or anything about the players changed |
+| `open()` | True while a new player may take a computer player's place in a full room |
 | `tune()`, `tempo()` | The music to play. `ctx.menuTune` is the menu's |
 
 Things worth knowing:
 
 - Phones are only remotes. Keep all rules and scores on the TV, so nobody can cheat and a
   phone that reloads carries on.
+- A phone screen can `send({ games: 1 })` to go back to picking a game. Only the first player's counts.
 - `pad.js` is a ready made thumb stick with buttons, used by the fighting game.
 - Start the game's CSS classes with a letter of its own, like `f-` in the fighting game.
 - Messages can be up to 4 KB, and free Cloudflare plans have a daily limit, so send changes and
@@ -130,7 +136,7 @@ Shared by every game:
 | File | What it does |
 | --- | --- |
 | `host.js` | The TV page: room, players, menu, results |
-| `phone.js` | The phone page: joining, ready, picking a game |
+| `phone.js` | The phone page: joining, picking a game, what to do after one |
 | `games/index.js` | The list of games |
 | `pad.js` | Thumb stick and buttons |
 | `config.js`, `avatars.js` | Player limit and colors, the snacks in the lobby |

@@ -31,10 +31,12 @@ export default function create(ctx) {
   }
   ctx.players.forEach(sit);
   const here = () => ctx.present().filter((p) => seats.has(p.pid));
+  const short = () => here().length + ctx.players.filter((p) => p.bot).length < ctx.min;
   const all = (f) => here().length > 0 && here().every(f);
 
   function changed() {
-    if (phase === 'pick' && all((p) => seat(p).locked)) { phase = 'map'; voteLeft = CONFIG.MAP_VOTE_SECONDS; }
+    if (phase === 'map' && short()) phase = 'pick'; // someone left
+    if (phase === 'pick' && !short() && all((p) => seat(p).locked)) { phase = 'map'; voteLeft = CONFIG.MAP_VOTE_SECONDS; }
     if (phase === 'map' && all((p) => seat(p).vote)) return startFight();
     render(); ctx.refresh();
   }
@@ -65,7 +67,7 @@ export default function create(ctx) {
   let built = '';
   function render() {
     root.dataset.phase = phase;
-    if (phase === 'pick') $('.f-pick .status').textContent = waitingFor(here().filter((p) => !seat(p).locked));
+    if (phase === 'pick') $('.f-pick .status').textContent = short() ? `One more player needed. ${ctx.leader()?.name ?? 'The first player'} can add a computer player` : waitingFor(here().filter((p) => !seat(p).locked));
     if (phase === 'map') $('.f-map .status').textContent = `${Math.max(0, voteLeft)} seconds left`;
     const list = ctx.players.filter((p) => seats.has(p.pid));
     const key = JSON.stringify([phase, list.map((p) => { const s = seat(p); return [p.pid, p.name, p.connected, s.char, s.locked, s.vote]; })]);
@@ -191,6 +193,7 @@ export default function create(ctx) {
   render();
   return {
     // Someone joined after the game was picked. true = they are in.
+    open: () => phase === 'pick', // a new player may take a computer player's place
     join(p) { if (phase !== 'pick') return false; sit(p); changed(); return true; },
     changed,
     message(p, d) {
@@ -199,6 +202,11 @@ export default function create(ctx) {
       if (d.i) return void readPad(s.pad, d.i);
       if (phase === 'pick') {
         if (d.char && !s.locked && CHARACTERS.some((ch) => ch.id === d.char)) { s.char = d.char; ctx.memory(p).char = d.char; }
+        if (d.bots && p === ctx.leader()) {
+          ctx.bots(d.bots);
+          ctx.players.filter((q) => !seat(q)).forEach(sit);
+          s.locked = false; // so the first computer player doesn't start the fight before the others are added
+        }
         if ('lock' in d) { s.locked = !!d.lock; if (s.locked) sfx('ready'); }
       } else if (phase === 'map' && MAPS.some((m) => m.id === d.vote)) s.vote = d.vote;
       changed();
@@ -207,7 +215,7 @@ export default function create(ctx) {
     view(p) { // what this player's phone shows, null = not playing this round
       const s = seat(p), f = match?.fighters.find((q) => q.id === p.pid);
       if (!s || (phase === 'fight' && !f)) return null;
-      if (phase === 'pick') return { phase, char: s.char, locked: s.locked, waiting: here().filter((q) => !seat(q).locked).map((q) => q.name) };
+      if (phase === 'pick') return { phase, char: s.char, locked: s.locked, short: short(), bots: ctx.players.filter((q) => q.bot).length, waiting: here().filter((q) => !seat(q).locked).map((q) => q.name) };
       if (phase === 'map') return { phase, vote: s.vote };
       return { phase, stocks: f.stocks, place: f.stocks ? 0 : f.place };
     },

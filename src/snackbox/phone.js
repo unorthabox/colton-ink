@@ -72,34 +72,27 @@ function render() {
     show('game'); game.render(v.view, v);
     return;
   }
-  const s = v.screen === 'results' ? 'lobby' : v.screen;
+  const s = v.screen === 'lobby' ? 'menu' : v.screen; // the TV differs, the phone picks a game on both
   if (s !== document.body.dataset.screen) { show(s); awake(); }
   for (const e of document.querySelectorAll('.shell .who')) e.textContent = v.name;
-  if (s === 'lobby') {
-    const again = v.screen === 'results';
-    $('#place').textContent = again && v.place ? (v.place === 1 ? 'You won!' : `You finished #${v.place}`) : 'You\u2019re in!';
-    $('#ready').textContent = v.ready ? 'Ready!' : again ? 'Play again' : 'I\u2019m ready'; $('#ready').classList.toggle('on', v.ready);
-    $('#menu').hidden = !again;
-    $('#lobbytext').textContent = v.countdown ? `Starting in ${v.countdown}` : v.short ? 'One more player is needed.' : v.ready && v.waiting.length ? `Waiting for ${v.waiting.join(', ')}` : again ? 'The next round starts when everyone is ready.' : 'Picking a game starts when everyone is ready.';
+  if (s === 'results') {
+    $('#place').textContent = v.place ? (v.place === 1 ? 'You won!' : `You finished #${v.place}`) : 'Good game!';
+    $('#ready').textContent = v.ready ? 'Ready!' : 'Play again'; $('#ready').classList.toggle('on', v.ready);
+    $('#againtext').textContent = v.countdown ? `Starting in ${v.countdown}` : v.short ? 'One more player is needed.' : v.ready && v.waiting.length ? `Waiting for ${v.waiting.join(', ')}` : 'The next round starts when everyone is ready.';
   }
   if (s === 'menu') {
     $('#menuhead').textContent = v.leader ? 'Pick a game' : `${v.lead} is picking a game`;
-    $('#games').hidden = $('#back').hidden = !v.leader;
+    $('#games').hidden = $('#music').hidden = !v.leader;
+    $('#back').hidden = !v.leader || v.screen === 'lobby';
     for (const b of $('#games').children) b.disabled = !v.can.includes(b.dataset.id);
-    $('#menunote').textContent = !v.leader ? 'Watch the TV.' : v.can.length ? '' : 'You need one more player. Get a friend, or add a computer player.';
-  }
-  if (s === 'lobby' || s === 'menu') {
-    $(`.s-${s}`).append($('#leader')); // the same controls on both screens
-    $('#leader').hidden = !v.leader;
-    $('#bots').textContent = v.bots;
-    $('#music').textContent = v.music ? 'On' : 'Off'; $('#music').setAttribute('aria-pressed', v.music);
+    $('#menunote').textContent = !v.leader ? 'You\u2019re in! Watch the TV.' : v.can.length < GAMES.length ? 'Some games need more players.' : 'Friends can still join after you pick.';
+    $('#music').textContent = `Music: ${v.music ? 'on' : 'off'}`; $('#music').setAttribute('aria-pressed', v.music);
   }
 }
 $('#ready').onclick = () => send({ ready: !view.ready });
 $('#menu').onclick = () => send({ menu: 1 });
+$('#other').onclick = () => send({ games: 1 });
 $('#back').onclick = () => send({ menu: 1 });
-$('#more').onclick = () => send({ bots: 1 });
-$('#less').onclick = () => send({ bots: -1 });
 $('#music').onclick = () => send({ music: !view.music });
 for (const g of GAMES) {
   const b = el('button'), img = el('img'); b.type = 'button'; b.dataset.id = g.id; img.src = g.cover; img.alt = '';
