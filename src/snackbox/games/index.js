@@ -10,7 +10,7 @@ export const GAMES = [
     cover: '/snackbox/fighter.png',
     min: 2, // players needed
     bots: true, // computer players can fill in
-    again: 'Back to character select', // the button after a game. Leave out for "Play again"
+    again: 'Character select', // the button after a game. Leave out for "Play again"
     host: () => import('./fighter/host.js'),
     phone: () => import('./fighter/phone.js'),
   },

@@ -16,7 +16,7 @@ export default function create({ root, send }) {
         <dl><dt>Speed</dt><dd><i class="sp"></i></dd><dt>Power</dt><dd><i class="pw"></i></dd><dt>Weight</dt><dd><i class="wt"></i></dd></dl>
         <p class="spec"></p><button class="lock big" type="button"></button><p class="text"></p>
         <div class="f-bots"><span>Computer players</span><button class="less" type="button" aria-label="Remove a computer player">\u2212</button><b></b><button class="more" type="button" aria-label="Add a computer player">+</button></div>
-        <button class="other big quiet" type="button">Back to game select</button>
+        <button class="other big quiet" type="button">Game select</button>
       </div>
     </section>
     <section class="f-map"><h2>Vote for a map</h2><div class="f-maps"></div></section>
