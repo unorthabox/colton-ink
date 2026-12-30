@@ -1,12 +1,11 @@
 # Snackbox
 
-A couch fighting game for up to 8 players. The TV shows
-`colton.ink/snackbox`, phones join at `colton.ink/play` with the
-4 digit code (or the QR code) and become the controllers.
+Party games for up to 8 people on one couch. The TV shows `colton.ink/snackbox`. Phones
+join at `colton.ink/play` with the 4 digit code (or the QR code) and become the controllers.
 
-Lobby, where everyone presses ready → choose a fighter → vote for a map → fight → results → again,
-or back to the main menu so more people can join.
-The first person in can add computer players and end a fight.
+Lobby, where everyone types a name and presses ready → the first player picks a game → the
+game → results → the same game again, or back to the main menu so more people can join.
+The first player can also add computer players, turn the music off and end a game.
 
 ## Play it at home without deploying
 
@@ -33,6 +32,67 @@ small Cloudflare Worker in `relay/`. Do these once:
 Run step 1 again only when `relay/worker.js` changes. Phones talk to
 `colton.ink/snackbox/ws`, and `functions/snackbox/ws.js` hands that to
 the Worker, so the site's security policy does not need to change.
+
+## Add a game
+
+A game is a folder in `games/` and one entry in `games/index.js`. The entry has its `id`,
+`name`, `blurb`, `cover` picture (640x360, in `public/snackbox/`), `min` players, and
+`bots: true` if computer players can fill in. Nothing else outside the folder changes.
+
+The folder has two files. This is a whole game, where the first to 20 taps wins:
+
+```js
+// games/taps/host.js: the TV. Keeps score and decides who won.
+export default function create(ctx) {
+  const taps = new Map(); // by pid
+  const draw = () => { ctx.root.textContent = ctx.players.map((p) => `${p.name}: ${taps.get(p.pid) || 0}`).join('   '); };
+  draw();
+  return {
+    message(p, d) { // something this player's phone sent
+      if (!d.tap) return;
+      taps.set(p.pid, (taps.get(p.pid) || 0) + 1);
+      draw(); ctx.refresh();
+      if (taps.get(p.pid) < 20) return;
+      const order = [...ctx.players].sort((a, b) => (taps.get(b.pid) || 0) - (taps.get(a.pid) || 0));
+      ctx.finish({ title: `${p.name} wins`, color: p.color, ranks: order.map((q, i) => ({ pid: q.pid, name: q.name, color: q.color, place: i + 1, note: `${taps.get(q.pid) || 0} taps` })) });
+    },
+    view: (p) => ({ taps: taps.get(p.pid) || 0 }), // what this player's phone shows, or null to make them wait
+    destroy() {},
+  };
+}
+
+// games/taps/phone.js: the phone. Shows what it is told and sends what was pressed.
+export default function create({ root, send }) {
+  const b = document.createElement('button');
+  b.className = 'big'; b.onclick = () => send({ tap: 1 });
+  root.append(b);
+  return { render(view) { b.textContent = `Tap! ${view.taps}`; }, destroy() {} };
+}
+```
+
+The TV side gets `ctx`: `root` (its part of the page), `players`, `present()` (people whose
+phones are connected), `memory(p)` (an object kept for that player between rounds),
+`send(pid, data)`, `refresh()` (after changing what `view` returns), `immersive(on)` (hides
+the corner text) and `finish(result)`. It may also return:
+
+| | |
+| --- | --- |
+| `step()`, `draw(seconds)`, `second()` | Called 60 times a second, once per picture, once a second |
+| `join(p)`, `left(p)`, `changed()` | Someone joined, lost connection, or anything about the players changed |
+| `tune()`, `tempo()` | The music to play. `ctx.menuTune` is the menu's |
+
+Things worth knowing:
+
+- Phones are only remotes. Keep all rules and scores on the TV, so nobody can cheat and a
+  phone that reloads carries on.
+- `pad.js` is a ready made thumb stick with buttons, used by the fighting game.
+- Start the game's CSS classes with a letter of its own, like `f-` in the fighting game.
+- Messages can be up to 4 KB, and free Cloudflare plans have a daily limit, so send changes and
+  not a stream of pictures.
+
+# Smashbox, the fighting game
+
+Everything below is in `games/fighter/`. Its name on the menu is in `games/index.js`.
 
 ## Add a character
 
@@ -61,19 +121,29 @@ Add an entry to `maps.js`. The colors come from `THEMES` in `draw.js`.
 
 ## Change the music
 
-The tunes are original and written as text in `music.js`: a chord, then eight notes, per
-bar. `menu` plays between fights, and each map plays the tune with its `id`. A new map
+The tunes are original and written as text: a chord, then eight notes, per bar. The menu's is in
+`../../music.js`, and each map plays the tune with its `id` in `tunes.js`. A new map
 needs a tune with the same name. M on the TV, or the first player's phone, turns music off.
 
 ## Files
 
+Shared by every game:
+
 | File | What it does |
 | --- | --- |
-| `config.js` | Lives, match length, player limit and colors |
-| `sim.js` | The rules of the fight, with no drawing or network |
-| `bot.js` | Computer players |
-| `host.js` | The TV page |
-| `phone.js` | The phone page |
-| `draw.js`, `sfx.js` | Pixel art and sound effects |
-| `music.js` | The tunes |
+| `host.js` | The TV page: room, players, menu, results |
+| `phone.js` | The phone page: joining, ready, picking a game |
+| `games/index.js` | The list of games |
+| `pad.js` | Thumb stick and buttons |
+| `config.js`, `avatars.js` | Player limit and colors, the snacks in the lobby |
+| `music.js`, `sfx.js` | Music player and menu tune, sound effects |
 | `net.js` | Connection to the relay |
+
+Smashbox, in `games/fighter/`:
+
+| File | What it does |
+| --- | --- |
+| `config.js` | Lives, match length and voting time |
+| `sim.js`, `bot.js` | The rules of the fight, and computer players |
+| `host.js`, `phone.js` | Its TV and phone screens |
+| `draw.js`, `tunes.js` | Pixel art and map music |

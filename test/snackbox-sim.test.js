@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../src/snackbox/sim.js';
-import { Bot } from '../src/snackbox/bot.js';
-import { MAPS } from '../src/snackbox/maps.js';
-import { CHARACTERS, charById } from '../src/snackbox/characters/index.js';
-import { BTN } from '../src/snackbox/config.js';
+import { Match } from '../src/snackbox/games/fighter/sim.js';
+import { Bot } from '../src/snackbox/games/fighter/bot.js';
+import { MAPS } from '../src/snackbox/games/fighter/maps.js';
+import { CHARACTERS, charById } from '../src/snackbox/games/fighter/characters/index.js';
+import { BTN } from '../src/snackbox/games/fighter/config.js';
 
 const seeded = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 2 ** 32;
 const mk = (n, map = MAPS[0], o = {}) => new Match(map, Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, color: '#f00', char: CHARACTERS[i % CHARACTERS.length] })), { countdown: 0, rng: seeded(7), ...o });

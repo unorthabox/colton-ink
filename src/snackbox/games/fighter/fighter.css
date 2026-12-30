@@ -1,0 +1,26 @@
+/* Screens of the fighting game. Shared looks are in ../../snackbox.css */
+#game .f-pick, #game .f-map, #game .f-fight, #game .f-out, .f-arena { display: none; }
+
+.tv [data-phase="pick"] .f-pick, .tv [data-phase="map"] .f-map {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: space-evenly; height: 100%; padding: calc(2 * var(--u)); text-align: center;
+}
+.tv [data-phase="fight"] .f-arena { display: block; width: 100%; height: 100%; }
+
+.phone [data-phase="fight"] .f-fight { display: block !important; }
+.phone [data-phase="pick"] .f-pick { display: flex !important; flex-direction: column; gap: 14px; }
+.phone [data-phase="map"] .f-map, .phone [data-phase="out"] .f-out { display: flex !important; flex-direction: column; align-items: center; justify-content: safe center; gap: 16px; text-align: center; }
+.phone .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.phone .grid button, .phone .f-maps button { padding: 4px; background: var(--stone); color: var(--ink); font-size: 15px; }
+.phone .grid canvas, .phone .f-maps canvas { width: 100%; display: block; }
+.phone .grid button.on, .phone .f-maps button.on { background: var(--dark); border-color: var(--c); }
+.info { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.spec { font-size: 15px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; width: min(100%, 340px); align-items: center; text-align: left; font-size: 15px; }
+dd { height: 12px; background: var(--dark); } dd i { display: block; height: 100%; background: var(--c); }
+.phone .f-maps { display: flex; flex-direction: column; gap: 12px; width: min(100%, 340px); }
+.phone .f-maps button { font-size: 20px; }
+@media (orientation: landscape) {
+  .phone [data-phase="pick"] .f-pick { flex-direction: row; align-items: center; }
+  .phone .f-pick > * { flex: 1; }
+  .phone .f-maps { flex-direction: row; width: 100%; } .phone .f-maps button { flex: 1; }
+}
