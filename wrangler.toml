@@ -1,0 +1,10 @@
+# Settings for the Cloudflare Pages project that serves colton.ink. While this
+# file exists, bindings are set here, not in the Cloudflare dashboard.
+name = "colton-ink"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-08-17"
+
+# Snackbox: connects phones to the TV page (functions/snackbox/ws.js, relay/).
+[[services]]
+binding = "SNACKBOX_RELAY"
+service = "snackbox-relay"

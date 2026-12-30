@@ -22,14 +22,12 @@ L block, space jump).
 ## Put it on colton.ink
 
 The site is static, and phones need a live connection to the TV. That part is a
-small Cloudflare Worker in `relay/`. Do these once:
+small Cloudflare Worker in `relay/`, which is already deployed. `wrangler.toml` at the
+top of the repo connects it to the site as `SNACKBOX_RELAY`, so merging to `main` is all
+it takes to publish a change to the games.
 
-1. `cd relay && npx wrangler deploy` (log in to the Cloudflare account that has the site)
-2. In Cloudflare: Workers & Pages → the colton.ink Pages project → Settings →
-   Bindings → Add → Service binding. Variable name `SNACKBOX_RELAY`, service `snackbox-relay`.
-3. Redeploy the site, for example by merging.
-
-Run step 1 again only when `relay/worker.js` changes. Phones talk to
+Only when `relay/worker.js` changes, run `cd relay && npx wrangler deploy`, logged in to
+the Cloudflare account that has the site. Phones talk to
 `colton.ink/snackbox/ws`, and `functions/snackbox/ws.js` hands that to
 the Worker, so the site's security policy does not need to change.
 
