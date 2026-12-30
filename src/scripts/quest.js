@@ -14,7 +14,7 @@ const hero = document.querySelector(".hero"),
   still = matchMedia("(prefers-reduced-motion:reduce)").matches,
   tags = Object.fromEntries([...document.querySelectorAll(".tag")].map((e) => [e.dataset.k, e]));
 const INK = "#150f1f",
-  WW = 1050;
+  WW = 1232;
 let c = c0,
   px = 4,
   W = 300,
@@ -67,6 +67,7 @@ const PLAT = [
     [650, 44, 28],
     [712, 38, 48],
     [790, 48, 28],
+    [1054, 48, 28],
   ],
   LAVA = [452, 500];
 const BL = {
@@ -74,6 +75,7 @@ const BL = {
   resume: { x: 287, b: 87 },
   projects: { x: 672, b: 66 },
   models: { x: 814, b: 66 },
+  games: { x: 1078, b: 66 },
 };
 for (const k in BL) Object.assign(BL[k], { k, t: -9, on: 0 });
 const BW = 34,
@@ -84,6 +86,7 @@ const ZONE = {
   resume: [326, 104, 78],
   projects: [520, 120, 84],
   models: [862, 96, 92],
+  games: [1108, 100, 90],
 };
 const size = () => {
   const w = hero.clientWidth,
@@ -361,7 +364,13 @@ let auto = !still,
 const talk = (s) => {
   if (say.textContent !== s) say.textContent = s;
 };
-const NAME = { about: "About me", resume: "Resume", projects: "Side projects", models: "3D models" };
+const NAME = {
+  about: "About me",
+  resume: "Resume",
+  projects: "Side projects",
+  models: "3D models",
+  games: "Games",
+};
 // state: 0 playing, 1 block hit and the world holds still, 2 paused, 3 scrolling back up to play
 const back = document.querySelector(".back");
 let state = 0,
@@ -1085,6 +1094,76 @@ const printer = () => {
   R(INK, nx + 3, ny + 1, 3, 3);
   glow(2, nx + 4, ny + 4);
 };
+// the arcade: letters for its sign, then the cabinets
+const LETTER = {
+  G: ["111", "100", "101", "101", "111"],
+  A: ["111", "101", "111", "101", "101"],
+  M: ["101", "111", "111", "101", "101"],
+  E: ["111", "100", "110", "100", "111"],
+  S: ["111", "100", "111", "001", "111"],
+};
+const cabinet = (x, k, hi, lo, i) => {
+  const y = G - 46;
+  R(INK, x - 1, y - 1, 24, 47);
+  R(k, x, y, 22, 46);
+  R(hi, x, y, 2, 46);
+  R(lo, x + 20, y, 2, 46);
+  // lit sign, screen, controls, coin door
+  R("#fff3b0", x + 3, y + 2, 16, 5);
+  for (let q = 0; q < 4; q++) R(lo, x + 4 + q * 4, y + 3, 2, 3);
+  R(INK, x + 2, y + 9, 18, 16);
+  R("#1c2a4a", x + 3, y + 10, 16, 14);
+  const u = Math.floor(T * 5 + i * 3);
+  if (i === 0) {
+    // two fighters trading hits
+    const a = u % 4 < 2 ? 0 : 1;
+    R("#5b8149", x + 3, y + 21, 16, 3);
+    R("#ffd23e", x + 5 + a, y + 16, 3, 5);
+    R("#e8445a", x + 14 - a, y + 16, 3, 5);
+    if (a) R("#ffffff", x + 10, y + 17, 2, 2);
+  } else if (i === 1) {
+    // a snake chasing its snack
+    for (let q = 0; q < 5; q++) R("#5fe0b0", x + 4 + ((u + q) % 14), y + 16, 1, 2);
+    R("#e8445a", x + 4 + ((u + 8) % 14), y + 16, 2, 2);
+  } else {
+    // falling stars over a small ship
+    for (let q = 0; q < 5; q++) R("#8fe8ff", x + 4 + ((q * 5) % 14), y + 10 + ((u + q * 4) % 13), 1, 2);
+    R("#ffd23e", x + 10 + Math.round(Math.sin(T * 2) * 4), y + 20, 3, 3);
+  }
+  R(INK, x - 2, y + 27, 26, 6);
+  R(hi, x - 1, y + 28, 24, 4);
+  R(INK, x + 4, y + 25, 1, 4);
+  R("#e8445a", x + 3, y + 24, 3, 2);
+  for (const q of [12, 16]) R(q === 12 ? "#ffd23e" : "#5fe0b0", x + q, y + 29, 2, 2);
+  R(lo, x + 6, y + 36, 10, 7);
+  R("#ffd23e", x + 10, y + 38, 2, 3);
+};
+const arcade = () => {
+  const [x, w] = ZONE.games,
+    y = G - 72;
+  R(INK, x - 1, y - 1, w + 2, 73);
+  stone(x, y, w, 72, "#5a4a78", "#6f5d90", "#33284a", 31);
+  R(INK, x + 8, y + 17, w - 16, 55);
+  R("#1b1228", x + 9, y + 18, w - 18, 54);
+  for (let i = 0; i < 8; i++) R("#2a1c3d", x + 9 + (i % 2) * 5 + i * 10, y + 18, 5, 54);
+  cabinet(x + 12, "#c23a4e", "#e8697a", "#7d1f36", 0);
+  cabinet(x + 39, "#2f8f78", "#5fc4a8", "#1c5a4c", 1);
+  cabinet(x + 66, "#3f63c8", "#7f9bea", "#26407f", 2);
+  for (const q of [23, 50, 77]) glow(4, x + q, G - 28);
+  // the sign
+  B("#2a1622", x + 22, y - 12, 56, 22, "#54324a");
+  for (let i = 0; i < 14; i++) {
+    const on = (i + Math.floor(T * 5)) % 3;
+    R(on ? "#ffd23e" : "#8a4f10", x + 23 + i * 4, y - 11, 2, 1);
+    R(on ? "#ffd23e" : "#8a4f10", x + 23 + i * 4, y + 8, 2, 1);
+  }
+  [..."GAMES"].forEach((l, i) =>
+    LETTER[l].forEach((row, j) =>
+      [...row].forEach((q, n) => q === "1" && R("#ffe48a", x + 31 + i * 8 + n * 2, y - 6 + j * 2, 2, 2)),
+    ),
+  );
+  glow(1, x + w / 2, y);
+};
 const drawBlock = (b, k) => {
   const u = T - b.t,
     dy = u < 0.22 ? -Math.sin((u / 0.22) * 3.14) * 7 : Math.sin(T * 2 + b.x) * 0.8,
@@ -1120,6 +1199,15 @@ const drawBlock = (b, k) => {
     R(D, X - 7, Y + 6, 15, 3);
     R(D, X - 5, Y + 2, 11, 11);
     R(E, X - 1, Y + 6, 3, 3);
+  } else if (k === "games") {
+    R(D, X - 6, Y + 2, 12, 9);
+    R(D, X - 8, Y + 4, 16, 8);
+    R(D, X - 9, Y + 8, 5, 6);
+    R(D, X + 4, Y + 8, 5, 6);
+    R(E, X - 6, Y + 6, 5, 1);
+    R(E, X - 4, Y + 4, 1, 5);
+    R(E, X + 2, Y + 7, 2, 2);
+    R(E, X + 5, Y + 4, 2, 2);
   } else {
     for (let i = 0; i < 4; i++) {
       R(D, X - 1 - i * 2, Y - 1 + i, 2 + i * 4, 1);
@@ -1235,7 +1323,7 @@ const draw = () => {
       if (!j) R("#a39bb8", x, G, 19, 1);
       if (q > 0.85) R("#352b48", x + 6, G + j * 9 + 3, 6, 2);
     }
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 152; i++) {
     const x = i * 8.1 + rnd(i) * 5;
     if (rnd(i + 9) > 0.55) R(i % 2 ? "#5b8149" : "#3f5f3a", x, G - 1, 4 + rnd(i) * 5, 2 + rnd(i + 4) * 4);
   }
@@ -1263,6 +1351,7 @@ const draw = () => {
     [506, 30, 0],
     [784, 44, 1],
     [986, 44, 0],
+    [1034, 50, 1],
   ])
     chain(x, l, w);
   pillar(3, 46);
@@ -1276,6 +1365,8 @@ const draw = () => {
   gargoyle(981);
   crystals(1009, 1);
   rack(1037);
+  crystals(1078, 0);
+  pillar(1220, 46);
   torch(131, 46);
   torch(318, 40);
   torch(703, 46);
@@ -1285,6 +1376,7 @@ const draw = () => {
   server();
   forge();
   printer();
+  arcade();
   skull(255);
   skull(424);
   skull(832);
@@ -1495,7 +1587,7 @@ const draw = () => {
   c.setTransform(1, 0, 0, 1, 0, 0);
 };
 // where the self-playing hero jumps on its way right, then left
-const JR = [125, 160, 182, 243, 285, 446, 487, 632, 670, 778, 812],
+const JR = [125, 160, 182, 243, 285, 446, 487, 632, 670, 778, 812, 1042, 1076],
   JL = [506, 467];
 const boom = (m) => {
   const first = !m.beat;
@@ -1795,6 +1887,7 @@ const HINT = {
   resume: "The server room. Climb the stones to reach my resume.",
   projects: "The forge. Side projects get hammered out here.",
   models: "The printer. Hit the block to see 3D models.",
+  games: "The arcade. Hit the block to see my games.",
 };
 const frame = (ms) => {
   requestAnimationFrame(frame);

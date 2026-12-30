@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { jobs, projects, sections, site } from "../lib/site";
+import { games, jobs, projects, sections, site } from "../lib/site";
 ---
 
 <Base>
@@ -14,7 +14,7 @@ import { jobs, projects, sections, site } from "../lib/site";
     <button class="back" type="button" hidden><i></i>Resume game</button>
     <canvas
       role="img"
-      aria-label="Pixel art dungeon level with a castle, a server room, a robot forge and a giant 3D printer, and a gold block for each section"
+      aria-label="Pixel art dungeon level with a castle, a server room, a robot forge, a giant 3D printer and an arcade, and a gold block for each section"
     ></canvas>
     {sections.map(({ id, label }) => <a class="tag" data-k={id} href={`#${id}`}><span>{label}</span></a>)}
     <div class="say">
@@ -63,6 +63,15 @@ import { jobs, projects, sections, site } from "../lib/site";
     <div class="in">
       <h2>3D models</h2>
       <p class="big">Objects I model and print. The gallery goes here once the models are in.</p>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="in">
+      <h2>Games</h2>
+      <div class="cards">
+        {games.map(({ title, href, text }) => <article><h3><a href={href}>{title}</a></h3><p>{text}</p></article>)}
+      </div>
     </div>
   </section>
 </Base>
