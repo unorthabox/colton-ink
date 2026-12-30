@@ -21,6 +21,7 @@ npm run preview
 | About me and 3D models text         | `src/pages/index.astro`  |
 | Colors, type and layout             | `src/styles/site.css`    |
 | The game                            | `src/scripts/quest.js`   |
+| Super Smashed Bros, the party game  | `src/smash/README.md`    |
 
 ## The game
 

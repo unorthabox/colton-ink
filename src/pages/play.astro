@@ -1,0 +1,77 @@
+---
+import Game from "../layouts/Game.astro";
+---
+
+<Game title="Join Super Smashed Bros" description="Turn your phone into a controller.">
+  <body class="phone" data-screen="join">
+    <p id="banner" role="status" hidden></p>
+    <form id="join" class="s-join" autocomplete="off">
+      <h1>Super <span>Smashed</span> Bros</h1>
+      <label>Code on the TV<input id="codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" /></label>
+      <label>Your name<input id="namein" maxlength="12" autocapitalize="words" spellcheck="false" enterkeyhint="go" /></label>
+      <button id="joinbtn" class="big">Join</button>
+      <p id="err" role="alert"></p>
+    </form>
+    <section class="s-lobby">
+      <p class="who"></p>
+      <h2 id="place">You’re in!</h2>
+      <button id="ready" class="big" type="button">I’m ready</button>
+      <p id="lobbytext"></p>
+      <div id="leader" hidden>
+        <span>Computer players</span>
+        <button id="less" type="button" aria-label="Remove a computer player">−</button>
+        <b id="bots">0</b>
+        <button id="more" type="button" aria-label="Add a computer player">+</button>
+      </div>
+    </section>
+    <section class="s-pick">
+      <div id="grid"></div>
+      <div class="info">
+        <h2 id="cname"></h2>
+        <p id="ctag"></p>
+        <dl>
+          <dt>Speed</dt><dd><i id="sp"></i></dd>
+          <dt>Power</dt><dd><i id="pw"></i></dd>
+          <dt>Weight</dt><dd><i id="wt"></i></dd>
+        </dl>
+        <p id="cspec"></p>
+        <button id="lock" class="big" type="button"></button>
+        <p id="picktext"></p>
+      </div>
+    </section>
+    <section class="s-map">
+      <h2>Vote for a map</h2>
+      <div id="maps"></div>
+    </section>
+    <section id="pad" class="s-fight">
+      <div id="stick"><span>Move</span><i></i></div>
+      <div class="top small">
+        <b class="who"></b><span id="lives"></span>
+        <button id="endbtn" type="button" hidden>End</button>
+      </div>
+      <div class="btns">
+        <button type="button" data-b="SHIELD">Block</button>
+        <button type="button" data-b="SPECIAL">Special</button>
+        <button type="button" data-b="ATTACK">Attack</button>
+        <button type="button" data-b="JUMP">Jump</button>
+      </div>
+      <div id="sure" class="small" hidden>
+        <p>End this fight for everyone?</p>
+        <button id="yes" type="button">End it</button><button id="no" type="button">Keep fighting</button>
+      </div>
+    </section>
+    <section class="s-out">
+      <p class="who"></p>
+      <h2 id="outplace"></h2>
+      <p>Watch the TV. You’re back in for the next fight.</p>
+    </section>
+    <section class="s-wait">
+      <p class="who"></p>
+      <h2>Fight in progress</h2>
+      <p>You’re in for the next one.</p>
+    </section>
+    <script>
+      import "../smash/phone.js";
+    </script>
+  </body>
+</Game>
