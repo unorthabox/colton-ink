@@ -9,7 +9,7 @@ const http = process.env.RELAY || `http://localhost:${local.port}`;
 after(() => { local?.wss.clients.forEach((c) => c.terminate()); local?.server.close(); });
 
 function open(query) {
-  const ws = new WebSocket(`${http.replace('http', 'ws')}/super-smashed-bros/ws?${new URLSearchParams(query)}`, { origin: http });
+  const ws = new WebSocket(`${http.replace('http', 'ws')}/snackbox/ws?${new URLSearchParams(query)}`, { origin: http });
   const got = [], waits = [];
   ws.on('message', (d) => { const m = String(d) === 'pong' ? 'pong' : JSON.parse(d); const w = waits.shift(); if (w) w(m); else got.push(m); });
   return {

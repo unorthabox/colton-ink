@@ -2,12 +2,12 @@
 import Game from "../../layouts/Game.astro";
 ---
 
-<Game title="Super Smashed Bros" description="A couch party fighting game. The TV shows the fight and phones are the controllers.">
+<Game title="Snackbox" description="A couch party fighting game. The TV shows the fight and phones are the controllers.">
   <body class="tv" data-screen="lobby">
     <p id="notice" role="status">Opening a room…</p>
     <main>
       <section class="s-lobby">
-        <h1>Super <span>Smashed</span> Bros</h1>
+        <h1>Snack<span>box</span></h1>
         <div class="joinrow">
           <canvas id="qr" role="img" aria-label="QR code that opens the game on a phone"></canvas>
           <div>
@@ -40,7 +40,7 @@ import Game from "../../layouts/Game.astro";
     <p id="mini"></p>
     <p id="hint">Click anywhere for sound and full screen</p>
     <script>
-      import "../../smash/host.js";
+      import "../../snackbox/host.js";
     </script>
   </body>
 </Game>

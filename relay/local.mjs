@@ -1,6 +1,6 @@
 /**
  * Plays the built site and its game over home wifi, without Cloudflare:
- *   npm run smash
+ *   npm run snackbox
  * Same protocol as worker.js, which describes it.
  */
 import { createServer } from "node:http";
@@ -35,7 +35,7 @@ export function startRelay({ port = 4322, grace = 60_000 } = {}) {
     }
   });
 
-  const wss = new WebSocketServer({ server, path: "/super-smashed-bros/ws", maxPayload: 4096 });
+  const wss = new WebSocketServer({ server, path: "/snackbox/ws", maxPayload: 4096 });
   wss.on("connection", (ws, req) => {
     ws.on("error", () => {});
     const q = new URL(req.url, "http://x").searchParams;
@@ -105,5 +105,5 @@ export function startRelay({ port = 4322, grace = 60_000 } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { port, lan } = await startRelay({ port: Number(process.env.PORT) || 4322 });
-  console.log(`\n  On the TV or laptop:  http://localhost:${port}/super-smashed-bros/\n  On phones:            http://${lan || "this computer's address"}:${port}/play/\n`);
+  console.log(`\n  On the TV or laptop:  http://localhost:${port}/snackbox/\n  On phones:            http://${lan || "this computer's address"}:${port}/play/\n`);
 }

@@ -1,5 +1,5 @@
 // Realtime connection to the relay, with reconnecting. Protocol: relay/worker.js
-const base = () => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/super-smashed-bros/ws`;
+const base = () => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/snackbox/ws`;
 
 function connect(query, on) {
   let ws, tries = 0, stopped = false, timer, pinger, lastPong = 0;
@@ -42,7 +42,7 @@ function connect(query, on) {
 }
 
 export function hostRoom(on) {
-  const KEY = 'smash-room';
+  const KEY = 'snackbox-room';
   const saved = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } };
   const start = () => connect(() => ({ role: 'host', ...(saved() || {}) }), {
     down: on.down,

@@ -13,7 +13,7 @@
     "resume": "node scripts/build-resume.mjs",
     "resume:full": "node scripts/build-resume.mjs --full",
     "postbuild": "node scripts/build-headers.mjs",
-    "smash": "astro build && node relay/local.mjs",
+    "snackbox": "astro build && node relay/local.mjs",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

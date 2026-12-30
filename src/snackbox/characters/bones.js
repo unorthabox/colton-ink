@@ -1,4 +1,4 @@
-// The all-rounder, and the one to copy when you make your own. How to: src/smash/README.md
+// The all-rounder, and the one to copy when you make your own. How to: src/snackbox/README.md
 import { baseMoves } from '../moves.js';
 export default {
   id: 'bones', name: 'Bones', tagline: 'Good at everything, great at nothing',

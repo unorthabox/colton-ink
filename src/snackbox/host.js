@@ -331,4 +331,4 @@ document.addEventListener('fullscreenchange', hint);
 navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); });
 render();
-if (import.meta.env.DEV || location.search.includes('debug')) window.smash = { players, get match() { return match; }, get screen() { return screen; }, BTN };
+if (import.meta.env.DEV || location.search.includes('debug')) window.snackbox = { players, get match() { return match; }, get screen() { return screen; }, BTN };

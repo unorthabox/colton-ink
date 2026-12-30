@@ -2,11 +2,11 @@
 import Game from "../layouts/Game.astro";
 ---
 
-<Game title="Join Super Smashed Bros" description="Turn your phone into a controller.">
+<Game title="Join Snackbox" description="Turn your phone into a controller.">
   <body class="phone" data-screen="join">
     <p id="banner" role="status" hidden></p>
     <form id="join" class="s-join" autocomplete="off">
-      <h1>Super <span>Smashed</span> Bros</h1>
+      <h1>Snack<span>box</span></h1>
       <label>Code on the TV<input id="codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" /></label>
       <label>Your name<input id="namein" maxlength="12" autocapitalize="words" spellcheck="false" enterkeyhint="go" /></label>
       <button id="joinbtn" class="big">Join</button>
@@ -71,7 +71,7 @@ import Game from "../layouts/Game.astro";
       <p>You’re in for the next one.</p>
     </section>
     <script>
-      import "../smash/phone.js";
+      import "../snackbox/phone.js";
     </script>
   </body>
 </Game>

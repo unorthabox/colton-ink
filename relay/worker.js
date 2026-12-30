@@ -1,5 +1,5 @@
 /**
- * The realtime relay for Super Smashed Bros, as a Cloudflare Worker.
+ * The realtime relay for Snackbox, as a Cloudflare Worker.
  *
  * It only passes messages between one TV and its phones. The game itself runs
  * on the TV. Each 4 digit room is one Durable Object, which sleeps between

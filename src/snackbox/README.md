@@ -1,7 +1,7 @@
-# Super Smashed Bros
+# Snackbox
 
 A couch fighting game for up to 8 players. The TV shows
-`colton.ink/super-smashed-bros`, phones join at `colton.ink/play` with the
+`colton.ink/snackbox`, phones join at `colton.ink/play` with the
 4 digit code (or the QR code) and become the controllers.
 
 Lobby, where everyone presses ready → choose a fighter → vote for a map → fight → results → again.
@@ -11,7 +11,7 @@ The first person in can add computer players and end a fight.
 
 ```bash
 npm install
-npm run smash
+npm run snackbox
 ```
 
 Open the address it prints on the laptop plugged into the TV. Phones need to be
@@ -26,11 +26,11 @@ small Cloudflare Worker in `relay/`. Do these once:
 
 1. `cd relay && npx wrangler deploy` (log in to the Cloudflare account that has the site)
 2. In Cloudflare: Workers & Pages → the colton.ink Pages project → Settings →
-   Bindings → Add → Service binding. Variable name `SMASH_RELAY`, service `smash-relay`.
+   Bindings → Add → Service binding. Variable name `SNACKBOX_RELAY`, service `snackbox-relay`.
 3. Redeploy the site, for example by merging.
 
 Run step 1 again only when `relay/worker.js` changes. Phones talk to
-`colton.ink/super-smashed-bros/ws`, and `functions/super-smashed-bros/ws.js` hands that to
+`colton.ink/snackbox/ws`, and `functions/snackbox/ws.js` hands that to
 the Worker, so the site's security policy does not need to change.
 
 ## Add a character
@@ -42,8 +42,8 @@ the Worker, so the site's security policy does not need to change.
   knight on the home page. `art.colors` says what each letter is. `p` is the player's own
   color, `P` a darker shade of it, `.` is empty. `art.legs` has four versions of the legs:
   standing, two running steps, in the air. Leave it out if there are no legs.
-- **Or use pictures:** put PNGs in `public/smash/` and replace `art` with
-  `images: { idle: '/smash/me.png' }`. Optional extra pictures: `run`, `jump`, `attack`,
+- **Or use pictures:** put PNGs in `public/snackbox/` and replace `art` with
+  `images: { idle: '/snackbox/me.png' }`. Optional extra pictures: `run`, `jump`, `attack`,
   `special`, `hurt`. They should face right.
 - **Size:** `w` and `h` are the area that can be hit. One pixel of `art` is 5 units.
 - **Feel:** `run`, `air` (speed in the air), `jump`, `gravity`, `fall`, `weight` (heavier is

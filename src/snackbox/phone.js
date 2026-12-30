@@ -12,11 +12,11 @@ const q = new URLSearchParams(location.search);
 
 // A random id lets a phone get its player back after a reload. ?p=2 makes a
 // second player on the same device, for testing.
-const idKey = 'smash-id' + (q.get('p') || '');
+const idKey = 'snackbox-id' + (q.get('p') || '');
 let pid = store.get(idKey);
 if (!/^[a-z0-9]{12,40}$/.test(pid || '')) { pid = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set(idKey, pid); }
 
-let link = null, view = null, name = store.get('smash-name') || '';
+let link = null, view = null, name = store.get('snackbox-name') || '';
 const codeIn = $('#codein'), nameIn = $('#namein');
 codeIn.value = (q.get('code') || '').replace(/\D/g, '').slice(0, 4);
 nameIn.value = name;
@@ -32,7 +32,7 @@ $('#join').onsubmit = (e) => {
   name = nameIn.value.trim();
   if (codeIn.value.length !== 4) return ($('#err').textContent = 'The code is the 4 numbers on the TV.');
   if (!name) return ($('#err').textContent = 'Type a name so people know who beat them.');
-  store.set('smash-name', name);
+  store.set('snackbox-name', name);
   $('#err').textContent = ''; $('#joinbtn').disabled = true;
   document.activeElement?.blur();
   link?.stop();

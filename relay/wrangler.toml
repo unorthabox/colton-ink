@@ -1,7 +1,7 @@
-name = "smash-relay"
+name = "snackbox-relay"
 main = "worker.js"
 compatibility_date = "2026-04-07"
-# Reached only through colton.ink (functions/super-smashed-bros/ws.js).
+# Reached only through colton.ink (functions/snackbox/ws.js).
 workers_dev = false
 
 [[durable_objects.bindings]]
